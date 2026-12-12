@@ -12,6 +12,7 @@
 // for the links. Every rule in the scoped <style> is .hwf- prefixed and nothing
 // is fetched: the faces come from the host page or the fallback stacks.
 
+import { LocalizedText, useLandingLanguage } from "../../app/landing-language";
 import * as React from "react"
 
 export interface HalftonePalette {
@@ -198,6 +199,7 @@ export default function HalftoneWordmarkFooter({
   height = "560px",
   className = "",
 }: HalftoneWordmarkFooterProps) {
+  const { t } = useLandingLanguage()
   const colors = { ...(PRESETS[preset] || PRESETS.night), ...(palette || {}) }
   const rootRef = React.useRef(null as HTMLElement | null)
   const canvasRef = React.useRef(null as HTMLCanvasElement | null)
@@ -471,15 +473,15 @@ export default function HalftoneWordmarkFooter({
       <div className="hwf-top">
         <div className="hwf-brand">
           <strong>{label}</strong>
-          <span>{meta}</span>
+          <span>{meta.replace("All rights reserved.", t("All rights reserved."))}</span>
         </div>
         {columns.map((col) => (
-          <nav className="hwf-col" key={col.title} aria-label={col.title}>
-            <h3>{col.title}</h3>
+          <nav className="hwf-col" key={col.title} aria-label={t(col.title)}>
+            <h3><LocalizedText>{col.title}</LocalizedText></h3>
             <ul>
               {col.links.map((l) => (
                 <li key={l.label}>
-                  <a href={l.href || "#"}>{l.label}</a>
+                  <a href={l.href || "#"}><LocalizedText>{l.label}</LocalizedText></a>
                 </li>
               ))}
             </ul>
@@ -489,7 +491,7 @@ export default function HalftoneWordmarkFooter({
       <div className="hwf-rule">
         {backToTop ? (
           <button type="button" className="hwf-up" onClick={toTop}>
-            Back to top ↑
+            {t("Back to top")} ↑
           </button>
         ) : null}
       </div>

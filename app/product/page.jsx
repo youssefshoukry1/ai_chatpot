@@ -1,3 +1,4 @@
+import { LocalizedText } from "../landing-language";
 import Link from "next/link";
 import PageIntro from "../page-intro";
 
@@ -16,7 +17,7 @@ export default function ProductPage() {
       <div className="site-page-grid">
         {features.map(({ title, detail, href, action }) => (
           <article className="site-page-card" key={href}>
-            <h2>{title}</h2><p>{detail}</p><Link href={href}>{action}</Link>
+            <h2><LocalizedText>{title}</LocalizedText></h2><p><LocalizedText>{detail}</LocalizedText></p><Link href={href}><LocalizedText>{action}</LocalizedText></Link>
           </article>
         ))}
       </div>

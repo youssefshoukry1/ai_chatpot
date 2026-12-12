@@ -1,4 +1,6 @@
+import { LocalizedText } from "../../landing-language";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import PageIntro from "../../page-intro";
 import ShippingExample from "../shipping-example";
 
@@ -48,9 +50,10 @@ export default async function SolutionPage({ params }) {
     <div className="site-page">
       <PageIntro label={label} title={title} description={description} actions={[{ label: "Try the live demo", href: "/demo" }, { label: "Edit sample answers", href: "/demo#demo-answers" }]}/>
       {topic === "shipping" ? <ShippingExample/> : <div className="site-page-grid site-page-grid-two">
-        <article className="site-page-card"><h2>What to include in your policy</h2><p>{policy}</p></article>
+        <article className="site-page-card"><h2><LocalizedText>{"What to include in your policy"}</LocalizedText></h2><p><LocalizedText>{policy}</LocalizedText></p></article>
         <article className="site-page-card site-page-sample">
-          <h2>Sample conversation</h2><p className="site-page-question">{question}</p><p>{reply}</p>
+          <h2><LocalizedText>{"Sample conversation"}</LocalizedText></h2><p className="site-page-question"><LocalizedText>{question}</LocalizedText></p><p><LocalizedText>{reply}</LocalizedText></p>
+          <Link href={{ pathname: "/demo", query: { question }, hash: "demo" }}><LocalizedText>{"Try this question"}</LocalizedText></Link>
         </article>
       </div>}
     </div>

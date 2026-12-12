@@ -1,5 +1,6 @@
 "use client"
 import * as React from "react"
+import { useLandingLanguage } from "../../app/landing-language"
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion"
 import { ArrowRight, Minus, Plus, Search, X } from "lucide-react"
 
@@ -69,13 +70,19 @@ export function FaqLiquidAccordion({
   defaultOpenId,
   className,
 }: FaqLiquidAccordionProps) {
+  const { german, t } = useLandingLanguage()
   const reduce = useReducedMotion()
   const uid = React.useId()
   const [open, setOpen] = React.useState<string | null>(defaultOpenId ?? null)
   const [query, setQuery] = React.useState("")
   const terms = query.trim().split(/\s+/).filter(Boolean)
   const matchers = terms.map(term => new RegExp(esc(term), "i"))
-  const shown = items.filter(item => matchers.every(matcher => matcher.test(`${item.question} ${item.answer}`)))
+  const shown = items.map(item => ({
+    ...item,
+    question: t(item.question),
+    answer: t(item.answer),
+    link: item.link && { ...item.link, label: t(item.link.label) },
+  })).filter(item => matchers.every(matcher => matcher.test(`${item.question} ${item.answer}`)))
   const headings = React.useRef<Record<string, HTMLButtonElement | null>>({})
 
   function handleNavigation(event: React.KeyboardEvent, index: number) {
@@ -91,26 +98,28 @@ export function FaqLiquidAccordion({
   return (
     <section className={["faq-liquid", className].filter(Boolean).join(" ")} aria-labelledby={`${uid}-title`}>
       <div className="faq-liquid-sidebar">
-        <p className="faq-liquid-kicker">Support &amp; FAQ</p>
-        <h2 id={`${uid}-title`}>{title}</h2>
-        <p className="faq-liquid-intro">{subtitle}</p>
+        <p className="faq-liquid-kicker">{t("Support & FAQ")}</p>
+        <h2 id={`${uid}-title`}>{t(title)}</h2>
+        <p className="faq-liquid-intro">{t(subtitle)}</p>
 
         <div className="faq-liquid-search">
-          <label htmlFor={`${uid}-search`} className="sr-only">Search questions</label>
+          <label htmlFor={`${uid}-search`} className="sr-only">{t("Search questions")}</label>
           <Search size={18} aria-hidden="true"/>
-          <input id={`${uid}-search`} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={'Search, for example "returns"'} autoComplete="off"/>
+          <input id={`${uid}-search`} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Search, for example "returns"')} autoComplete="off"/>
           {query && (
-            <button type="button" aria-label="Clear search" onClick={() => {
+            <button type="button" aria-label={t("Clear search")} onClick={() => {
               setQuery("")
               document.getElementById(`${uid}-search`)?.focus()
             }}><X size={16} aria-hidden="true"/></button>
           )}
         </div>
-        <p aria-live="polite" className="sr-only">{terms.length > 0 && `${shown.length} of ${items.length} questions match`}</p>
+        <p aria-live="polite" className="sr-only">{terms.length > 0 && (german
+          ? `${shown.length} von ${items.length} Fragen passen zur Suche`
+          : `${shown.length} of ${items.length} questions match`)}</p>
         <aside className="faq-liquid-support">
-          <h3>Still have questions?</h3>
-          <p>Leave your store email to hear from Shopreply.</p>
-          <a href="/#waitlist">Join the waitlist <ArrowRight size={16} aria-hidden="true"/></a>
+          <h3>{t("Still have questions?")}</h3>
+          <p>{t("Leave your store email to hear from Shopreply.")}</p>
+          <a href="/#waitlist">{t("Join the waitlist")} <ArrowRight size={16} aria-hidden="true"/></a>
         </aside>
       </div>
 
@@ -162,7 +171,7 @@ export function FaqLiquidAccordion({
             </AnimatePresence>
           </motion.ul>
         </LayoutGroup>
-        {shown.length === 0 && <p className="faq-liquid-empty">No questions match ?{query}?. Try a different search.</p>}
+        {shown.length === 0 && <p className="faq-liquid-empty">{t("No questions match")} “{query}”. {t("Try a different search.")}</p>}
       </div>
     </section>
   )

@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedText } from "./landing-language";
 import { useInView } from "framer-motion";
 import { ArrowRight, Bot, Check, FileText, LockKeyhole, MessageSquare, UserRound } from "lucide-react";
 import { useRef, useState } from "react";
@@ -26,9 +27,9 @@ export default function PolicyExample() {
   return (
     <section className="policy-example" aria-labelledby="policy-example-heading">
       <div className="policy-example-wrap">
-        <p className="policy-example-kicker">Live interactive demo</p>
-        <h2 id="policy-example-heading">See how Shopreply answers</h2>
-        <p className="policy-example-intro">Try two requests against the same sample return policy.</p>
+        <p className="policy-example-kicker"><LocalizedText>{"Live interactive demo"}</LocalizedText></p>
+        <h2 id="policy-example-heading"><LocalizedText>{"See how Shopreply answers"}</LocalizedText></h2>
+        <p className="policy-example-intro"><LocalizedText>{"Try two requests against the same sample return policy."}</LocalizedText></p>
         <div className="policy-example-options" role="group" aria-label="Time since delivery">
           {examples.map(({ days }) => (
             <button key={days} type="button" aria-pressed={selectedDays === days} onClick={() => {
@@ -36,7 +37,7 @@ export default function PolicyExample() {
               setSelectedDays(days);
               setHasChanged(true);
             }}>
-              {days} days after delivery
+              {days} <LocalizedText>{"days after delivery"}</LocalizedText>
             </button>
           ))}
         </div>
@@ -44,19 +45,19 @@ export default function PolicyExample() {
           <div className="policy-example-rule">
             <div className="policy-example-header">
               <FileText size={17} aria-hidden="true"/>
-              <h3>Store policy</h3>
+              <h3><LocalizedText>{"Store policy"}</LocalizedText></h3>
             </div>
             <div className="policy-example-rule-body">
-              <strong>Returns &amp; exchanges</strong>
-              <p>Unused items can be returned within <mark key={selectedDays} data-highlight={hasChanged}>30 days of delivery.</mark></p>
-              <p>To request a return, reply to your order confirmation.</p>
+              <strong><LocalizedText>{"Returns & exchanges"}</LocalizedText></strong>
+              <p><LocalizedText>{"Unused items can be returned within"}</LocalizedText> <mark key={selectedDays} data-highlight={hasChanged}><LocalizedText>{"30 days of delivery."}</LocalizedText></mark></p>
+              <p><LocalizedText>{"To request a return, reply to your order confirmation."}</LocalizedText></p>
             </div>
           </div>
           <div className="policy-example-chat">
             <div className="policy-example-header">
               <MessageSquare size={17} aria-hidden="true"/>
-              <h3>Shopreply conversation</h3>
-              <span className="policy-example-status">Shopreply demo</span>
+              <h3><LocalizedText>{"Shopreply conversation"}</LocalizedText></h3>
+              <span className="policy-example-status"><LocalizedText>{"Shopreply demo"}</LocalizedText></span>
             </div>
             <div className="policy-example-threads" aria-live="polite">
               {examples.map(({ days, question, reply }) => {
@@ -64,14 +65,14 @@ export default function PolicyExample() {
                 return (
                   <div key={days} className="policy-example-thread" aria-hidden={!active} data-reveal={active && hasChanged}>
                     <div className="policy-example-question">
-                      <p>{question}</p>
+                      <p><LocalizedText>{question}</LocalizedText></p>
                       <span className="policy-example-avatar"><UserRound size={15} aria-hidden="true"/></span>
                     </div>
                     <div className="policy-example-reply">
                       <span className="policy-example-avatar"><Bot size={16} aria-hidden="true"/></span>
                       <div className="policy-example-bubble">
-                        <p>{reply}</p>
-                        <span className="policy-example-grounded"><Check size={12} aria-hidden="true"/>Grounded answer</span>
+                        <p><LocalizedText>{reply}</LocalizedText></p>
+                        <span className="policy-example-grounded"><Check size={12} aria-hidden="true"/><LocalizedText>{"Grounded answer"}</LocalizedText></span>
                       </div>
                     </div>
                   </div>
@@ -79,12 +80,12 @@ export default function PolicyExample() {
               })}
             </div>
           </div>
-          <div className="policy-example-connector" aria-hidden="true">
-            <span><LockKeyhole size={12}/>Grounded in policy</span>
+          <div className="policy-example-connector" key={selectedDays} data-trace={hasChanged} aria-hidden="true">
+            <span><LockKeyhole size={12}/><LocalizedText>{"Grounded in policy"}</LocalizedText></span>
             <i/>
           </div>
         </div>
-        <a className="policy-example-cta" href="#demo">Try the live demo <ArrowRight size={16} aria-hidden="true"/></a>
+        <a className="policy-example-cta" href="#demo"><LocalizedText>{"Try the live demo"}</LocalizedText> <ArrowRight size={16} aria-hidden="true"/></a>
       </div>
     </section>
   );

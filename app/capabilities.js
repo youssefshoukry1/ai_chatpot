@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedText } from "./landing-language";
 import { ArrowRight, Check, ChevronRight, LockKeyhole, MessageSquare } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
@@ -59,30 +60,30 @@ function TicketPreview({ topic, selected, animate }) {
     <div className="cap-ticket" aria-hidden={!selected} inert={!selected} data-animate={selected && animate}>
       <div className="cap-browser">
         <span className="cap-window-dots" aria-hidden="true"><i/><i/><i/></span>
-        <span className="cap-address"><LockKeyhole size={10} aria-hidden="true"/> shopreply.app / inbox / ticket #{topic.ticket}</span>
+        <span className="cap-address"><LockKeyhole size={10} aria-hidden="true"/> <LocalizedText>{"shopreply.app / inbox / ticket #"}</LocalizedText>{topic.ticket}</span>
       </div>
       <div className="cap-ticket-header">
-        <div><strong>Ticket #{topic.ticket} · Order #{topic.order}</strong> <span>Sample ticket</span></div>
+        <div><strong><LocalizedText>{"Ticket #"}</LocalizedText>{topic.ticket} · <LocalizedText>{"Order #"}</LocalizedText>{topic.order}</strong> <span><LocalizedText>{"Sample ticket"}</LocalizedText></span></div>
         <small>{topic.shopper}</small>
       </div>
       <div className="cap-thread">
         <div className="cap-customer">
-          <p>{topic.question}</p>
+          <p><LocalizedText>{topic.question}</LocalizedText></p>
           <small>10:14 AM</small>
         </div>
         <div className="cap-assistant">
           <span className="cap-chat-icon"><MessageSquare size={16} aria-hidden="true"/></span>
           <div className="cap-response">
-            <div className="cap-reply-header"><strong>Shopreply</strong><span>Example response</span></div>
-            <p>{topic.reply}</p>
+            <div className="cap-reply-header"><strong>Shopreply</strong><span><LocalizedText>{"Example response"}</LocalizedText></span></div>
+            <p><LocalizedText>{topic.reply}</LocalizedText></p>
             <div className="cap-order">
-              <strong>{topic.summary}</strong>
-              <p><Check size={12} aria-hidden="true"/>{topic.outcome}</p>
-              <p>{topic.detail}</p>
-              <small>{topic.status}</small>
-              <a href="#demo">Try the live demo <ArrowRight size={12} aria-hidden="true"/></a>
+              <strong><LocalizedText>{topic.summary}</LocalizedText></strong>
+              <p><Check size={12} aria-hidden="true"/><LocalizedText>{topic.outcome}</LocalizedText></p>
+              <p><LocalizedText>{topic.detail}</LocalizedText></p>
+              <small><LocalizedText>{topic.status}</LocalizedText></small>
+              <a href="#demo"><LocalizedText>{"Try the live demo"}</LocalizedText> <ArrowRight size={12} aria-hidden="true"/></a>
             </div>
-            <small className="cap-example">Illustrative workflow</small>
+            <small className="cap-example"><LocalizedText>{"Illustrative workflow"}</LocalizedText></small>
           </div>
         </div>
       </div>
@@ -187,8 +188,8 @@ export default function Capabilities() {
     <section className="capabilities" id="policies" aria-labelledby="capabilities-heading">
       <div className="capabilities-track">
         <div className="capabilities-wrap" ref={stageRef}>
-          <p className="cap-kicker">Platform capabilities</p>
-          <h2 id="capabilities-heading">One platform for every customer request <span>From shipping and returns to order tracking.</span></h2>
+          <p className="cap-kicker"><LocalizedText>{"Platform capabilities"}</LocalizedText></p>
+          <h2 id="capabilities-heading"><LocalizedText>{"One platform for every customer request"}</LocalizedText> <span><LocalizedText>{"From shipping and returns to order tracking."}</LocalizedText></span></h2>
           <div className="capabilities-grid">
             <div className="cap-topics" ref={topicsRef} role="group" aria-label="Support topics">
               {topics.map((topic, index) => {
@@ -210,9 +211,9 @@ export default function Capabilities() {
                       />
                     )}
                     <span className="cap-topic-number" aria-hidden="true">0{index + 1}</span>
-                    <span className="cap-topic-title">{topic.title}<span className="cap-topic-arrow" aria-hidden="true"><Indicator size={17}/></span></span>
-                    <span className="cap-topic-description">{topic.description}</span>
-                    {selected && <span className="cap-topic-note"><Check size={13} aria-hidden="true"/>{topic.note}</span>}
+                    <span className="cap-topic-title"><LocalizedText>{topic.title}</LocalizedText><span className="cap-topic-arrow" aria-hidden="true"><Indicator size={17}/></span></span>
+                    <span className="cap-topic-description"><LocalizedText>{topic.description}</LocalizedText></span>
+                    {selected && <span className="cap-topic-note"><Check size={13} aria-hidden="true"/><LocalizedText>{topic.note}</LocalizedText></span>}
                   </button>
                 );
               })}

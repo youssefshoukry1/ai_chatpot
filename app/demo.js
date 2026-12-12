@@ -1,21 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { LocalizedText, useLandingLanguage } from "./landing-language";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { platformNames } from "./waitlist-platforms";
 import { damagedOrderReply, shippingReply } from "./support-replies";
 import { ArrowRight, Check, Ellipsis, Mail, MapPin, MessageSquare, RotateCcw, Send, Sparkles } from "lucide-react";
 
 const topics = [
-  { title: "Shipping", Icon: Sparkles, question: "How long does shipping take?", match: /\b(ship\w*|deliver\w*|arrival)\b/i, answer: shippingReply },
-  { title: "Returns", Icon: RotateCcw, question: "What is your return policy?", match: /\b(return\w*|refund\w*|exchange\w*)\b/i, answer: "You can return unused items within 30 days of delivery. Reply to your order confirmation to get started." },
-  { title: "Tracking", Icon: MapPin, question: "Where is my order?", match: /\b(track\w*|order\w*|package\w*)\b/i, answer: "Use the tracking link in your shipping confirmation email. If you haven't received it, reply to your order confirmation for help." },
+  { title: "Shipping", Icon: Sparkles, question: "How long does shipping take?", match: /\b(ship\w*|deliver\w*|arrival|versand\w*|lieferzeit\w*)\b|\bwhen\b.*\barrive\b|\bwann\b.*\b(?:kommt|ankommen)\b/i, answer: shippingReply },
+  { title: "Returns", Icon: RotateCcw, question: "What is your return policy?", match: /\b(return\w*|refund\w*|exchange\w*|retour\w*|rückgab\w*|zurückgeb\w*|umtausch\w*|erstatt\w*)\b/i, answer: "You can return unused items within 30 days of delivery. Reply to your order confirmation to get started." },
+  { title: "Tracking", Icon: MapPin, question: "Where is my order?", match: /\b(track\w*|sendungsverfolg\w*|sendungsnummer\w*|verfolgen)\b/i, answer: "Use the tracking link in your shipping confirmation email. If you haven't received it, reply to your order confirmation for help." },
 ];
 
-const initialConversation = [{ input: topics[0].question, answer: topics[0].answer, policy: true, time: "10:24 AM" }];
+const initialConversation = [{ input: topics[0].question, answer: [topics[0].answer], policy: true, time: "10:24 AM" }];
 
 function Waitlist({ platform, onClearPlatform }) {
+  const { german, t } = useLandingLanguage();
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
+  const [joined, setJoined] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
@@ -32,6 +35,7 @@ function Waitlist({ platform, onClearPlatform }) {
       setStatus(result.message);
       if (response.ok) {
         form.reset();
+        setJoined(true);
         onClearPlatform?.();
       }
     } catch {
@@ -44,28 +48,40 @@ function Waitlist({ platform, onClearPlatform }) {
   return (
     <section id="waitlist" className="signup-section" aria-labelledby="waitlist-heading">
       <div className="signup-panel">
-        <p className="signup-kicker"><Sparkles size={13} aria-hidden="true"/> Early Access Beta</p>
-        <h2 id="waitlist-heading">Give your shoppers faster answers.</h2>
-        <p className="signup-lede">Join the Shopreply beta and be among the first to try support that uses your store’s own policies.</p>
+        <p className="signup-kicker"><Sparkles size={13} aria-hidden="true"/> <LocalizedText>{"Early Access Beta"}</LocalizedText></p>
+        <h2 id="waitlist-heading"><LocalizedText>{"Give your shoppers faster answers."}</LocalizedText></h2>
+        <p className="signup-lede"><LocalizedText>{"Join the Shopreply beta and be among the first to try support that uses your store’s own policies."}</LocalizedText></p>
         <form className="signup-form" onSubmit={submit}>
           {platform && (
-            <div className="signup-platform">
-              <span>Integration interest: <strong>{platformNames[platform]}</strong></span>
-              <button type="button" onClick={onClearPlatform}>Remove</button>
+            <div className="signup-platform" key={platform}>
+              <span className="signup-platform-badge" role="status">
+                <Check size={14} aria-hidden="true"/>
+                <span><LocalizedText>{"Integration interest:"}</LocalizedText> <strong>{platformNames[platform]}</strong></span>
+              </span>
+              <button type="button" onClick={event => {
+                event.currentTarget.form.elements.namedItem("email")?.focus({ preventScroll: true });
+                onClearPlatform?.();
+              }}><LocalizedText>{"Remove"}</LocalizedText></button>
             </div>
           )}
           <div className="signup-fields">
             <label className="signup-email" htmlFor="email">
               <Mail size={17} aria-hidden="true"/>
-              <span className="sr-only">Store email address</span>
-              <input id="email" name="email" type="email" autoComplete="email" placeholder="Enter your store email…" maxLength={254} required/>
+              <span className="sr-only"><LocalizedText>{"Store email address"}</LocalizedText></span>
+              <input id="email" name="email" type="email" autoComplete="email" placeholder={t("Enter your store email…")} maxLength={254} required onChange={() => {
+                if (!joined) return;
+                setJoined(false);
+                setStatus("");
+              }}/>
             </label>
-            <button type="submit" className="primary signup-button" disabled={sending}>
-              {sending ? "Joining…" : "Join the waitlist"} <ArrowRight size={16} aria-hidden="true"/>
+            <button type="submit" className="primary signup-button" data-joined={joined} disabled={sending || joined}>
+              {joined ? <>{t("Joined")} <Check size={16} aria-hidden="true"/></> : <>{t(sending ? "Joining…" : "Join the waitlist")} <ArrowRight size={16} aria-hidden="true"/></>}
             </button>
           </div>
-          <div className="signup-status" role="status">{status}</div>
-          {!status && <p className="signup-note">No credit card required.</p>}
+          <div className="signup-status" data-joined={joined} role="status">{german && status.startsWith("You're on the waitlist. Your interest in ")
+            ? `Du stehst auf der Warteliste. Dein Interesse an ${status.slice("You're on the waitlist. Your interest in ".length, -" was recorded.".length)} wurde gespeichert.`
+            : t(status)}</div>
+          {!status && <p className="signup-note"><LocalizedText>{"No credit card required."}</LocalizedText></p>}
         </form>
       </div>
     </section>
@@ -75,13 +91,15 @@ function Waitlist({ platform, onClearPlatform }) {
 
 const previewDuration = 6500;
 
-function Chat({ answersOpen = false }) {
-  const [messages, setMessages] = useState(initialConversation);
+function Chat({ answersOpen = false, initialQuestion = "" }) {
+  const { german, t } = useLandingLanguage();
+  const [messages, setMessages] = useState(initialQuestion ? [] : initialConversation);
   const [draft, setDraft] = useState("");
   const [answers, setAnswers] = useState(() => topics.map(topic => topic.answer));
   const threadRef = useRef(null);
   const nextTopic = useRef(0);
-  const [autoplay, setAutoplay] = useState(true);
+  const sentInitialQuestion = useRef(false);
+  const [autoplay, setAutoplay] = useState(!initialQuestion);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [inView, setInView] = useState(false);
   const [previewRun, setPreviewRun] = useState(0);
@@ -92,7 +110,7 @@ function Chat({ answersOpen = false }) {
   useEffect(() => {
     if (streamAnswer === null) return;
 
-    const words = streamAnswer.answer.match(/\S+\s*/g) ?? [];
+    const words = streamAnswer.answer.map(t).join(" ").match(/\S+\s*/g) ?? [];
     const wordsPerTick = Math.max(1, Math.ceil(words.length / 80));
     let offset = 0;
     let timer;
@@ -109,7 +127,7 @@ function Chat({ answersOpen = false }) {
 
     timer = window.setTimeout(revealNext, streamAnswer.delay);
     return () => window.clearTimeout(timer);
-  }, [streamAnswer]);
+  }, [streamAnswer, t]);
 
   useEffect(() => {
     const thread = threadRef.current;
@@ -137,7 +155,7 @@ function Chat({ answersOpen = false }) {
     function playNext() {
       const index = nextTopic.current;
       const topic = topics[index];
-      const answer = answers[index].trim() || topic.answer;
+      const answer = [answers[index].trim() || topic.answer];
       nextTopic.current = (index + 1) % topics.length;
       setVisibleAnswer("");
       setMessages([{ input: topic.question, answer, policy: true, time: "10:24 AM" }]);
@@ -156,36 +174,51 @@ function Chat({ answersOpen = false }) {
     setStreamAnswer(null);
   }
 
-  function send(question) {
+  function send(question, testTopicIndex = null) {
     const input = question.trim();
     if (!input || (streaming && !autoplay)) return;
     stopPreview();
-    const damaged = /\b(damag(?:e|ed)|broken|cracked|defective)\b/i.test(input);
-    const matched = damaged ? [] : topics.flatMap((topic, index) => topic.match.test(input) ? [answers[index].trim()] : []).filter(Boolean);
-    const answer = damaged ? damagedOrderReply : matched.join(" ") || "I can help with shipping, returns, and tracking. For other questions, reply to your order confirmation to reach the store.";
-    const time = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" }).format(new Date());
+    const damaged = /\b(damag(?:e|ed)|broken|cracked|defective|beschädigt|defekt|kaputt)\b/i.test(input);
+    const tested = testTopicIndex !== null;
+    const matched = tested
+      ? [answers[testTopicIndex].trim() || topics[testTopicIndex].answer]
+      : damaged ? [] : topics.flatMap((topic, index) => topic.match.test(input) ? [answers[index].trim()] : []).filter(Boolean);
+    if (!damaged && !matched.length && /\b(order\w*|package\w*|bestellung\w*|paket\w*)\b/i.test(input)) {
+      const trackingAnswer = answers[2].trim();
+      if (trackingAnswer) matched.push(trackingAnswer);
+    }
+    const answer = damaged ? [damagedOrderReply] : matched.length ? matched : ["I can help with shipping, returns, and tracking. For other questions, reply to your order confirmation to reach the store."];
+    const time = new Intl.DateTimeFormat(german ? "de" : "en", { hour: "numeric", minute: "2-digit" }).format(new Date());
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setVisibleAnswer("");
       setStreamAnswer({ answer, delay: 180 });
     }
-    setMessages(previous => [...previous, { input, answer, policy: matched.length > 0, time }]);
+    setMessages(previous => [...previous, { input, answer, policy: matched.length > 0, time, tested }]);
     setDraft("");
+    if (tested) threadRef.current?.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "instant" : "smooth" });
   }
 
+  const sendInitialQuestion = useEffectEvent(() => send(initialQuestion));
+  useEffect(() => {
+    if (!initialQuestion || sentInitialQuestion.current) return;
+    sentInitialQuestion.current = true;
+    sendInitialQuestion();
+  }, [initialQuestion]);
+
   return (
-    <section className="chat shop-chat" id="demo" tabIndex={-1} aria-label="Interactive chatbot demo">
+    <section className="chat shop-chat" id="demo" tabIndex={-1} aria-label={t("Interactive chatbot demo")}>
       <header className="chat-header">
         <span className="shop-chat-mark"><Sparkles size={24} aria-hidden="true"/></span>
-        <div className="shop-chat-heading"><strong>Store assistant</strong><small>Live demo · Sample store</small></div>
-        <span className="shop-chat-status">Live demo</span>
+        <div className="shop-chat-heading"><strong><LocalizedText>{"Store assistant"}</LocalizedText></strong><small><LocalizedText>{"Live demo · Sample store"}</LocalizedText></small></div>
+        <span className="shop-chat-status"><LocalizedText>{"Live demo"}</LocalizedText></span>
         <details className="shop-chat-menu">
-          <summary aria-label="Conversation options"><Ellipsis size={19} aria-hidden="true"/></summary>
+          <summary aria-label={t("Conversation options")}><Ellipsis size={19} aria-hidden="true"/></summary>
           <div className="shop-chat-menu-panel">
             {!reducedMotion && <button type="button" onClick={event => {
               if (autoplay) stopPreview();
               else setAutoplay(true);
               event.currentTarget.closest("details").open = false;
-            }}>{autoplay ? "Pause examples" : "Play examples"}</button>}
+            }}>{t(autoplay ? "Pause examples" : "Play examples")}</button>}
             <button type="button" onClick={event => {
             stopPreview();
             setStreamAnswer(null);
@@ -193,7 +226,7 @@ function Chat({ answersOpen = false }) {
             setMessages([]);
             setDraft("");
             event.currentTarget.closest("details").open = false;
-            }}>Clear conversation</button>
+            }}><LocalizedText>{"Clear conversation"}</LocalizedText></button>
           </div>
         </details>
       </header>
@@ -202,48 +235,62 @@ function Chat({ answersOpen = false }) {
           <span key={previewRun} style={{ animationDuration: previewDuration + "ms" }}/>
         </div>
       )}
-      <div className="thread" role="log" aria-live={autoplay ? "off" : "polite"} tabIndex={0} aria-label="Conversation" ref={threadRef} onFocus={stopPreview}>
-        {messages.length === 0 && <p className="shop-chat-empty">Ask about shipping, returns, or tracking to start a conversation.</p>}
-        {messages.map(({ input, answer, policy, time }, index) => {
+      <div className="thread" role="log" aria-live={autoplay ? "off" : "polite"} tabIndex={0} aria-label={t("Conversation")} ref={threadRef} onFocus={stopPreview}>
+        {messages.length === 0 && <p className="shop-chat-empty"><LocalizedText>{"Ask about shipping, returns, or tracking to start a conversation."}</LocalizedText></p>}
+        {messages.map(({ input, answer, policy, time, tested }, index) => {
           const writing = streaming && index === messages.length - 1;
           return (
           <div className="exchange" key={index}>
-            <div className="shop-chat-question"><p className="bubble shopper">{input}</p><small>{time}</small></div>
+            <div className="shop-chat-question"><p className="bubble shopper">{t(input)}</p><small>{time}</small></div>
             <div className="shop-chat-reply">
               <Sparkles size={20} aria-hidden="true"/>
               <div>
                 {writing ? (
                   <p className="bubble shop-chat-stream" aria-hidden="true">{visibleAnswer}<span className="shop-chat-cursor"/></p>
-                ) : <p className="bubble">{answer}</p>}
-                {policy && !writing && <small className="shop-chat-policy"><Check size={13} aria-hidden="true"/> Answered via Store Policy</small>}
+                ) : <p className="bubble" data-tested={tested || undefined}>{answer.map(t).join(" ")}</p>}
+                {policy && !writing && <small className="shop-chat-policy"><Check size={13} aria-hidden="true"/> <LocalizedText>{"Answered via Store Policy"}</LocalizedText></small>}
               </div>
             </div>
           </div>
           );
         })}
       </div>
-      {streaming && !autoplay && <span className="sr-only" role="status">Store assistant is writing a reply.</span>}
+      {streaming && !autoplay && <span className="sr-only" role="status"><LocalizedText>{"Store assistant is writing a reply."}</LocalizedText></span>}
       <div className="topics">
         {topics.map(topic => {
           const Icon = topic.Icon;
-          return <button key={topic.title} type="button" disabled={streaming && !autoplay} onClick={() => send(topic.question)}><Icon size={15} aria-hidden="true"/>{topic.title}</button>;
+          return <button key={topic.title} type="button" disabled={streaming && !autoplay} onClick={() => send(topic.question)}><Icon size={15} aria-hidden="true"/><LocalizedText>{topic.title}</LocalizedText></button>;
         })}
       </div>
       <div className="chat-controls">
         <form className="input-row" onSubmit={event => { event.preventDefault(); send(draft); }}>
           <MessageSquare size={17} className="shop-chat-input-icon" aria-hidden="true"/>
-          <input aria-label="Your question" placeholder="Type a question…" value={draft} maxLength={400} onFocus={stopPreview} onChange={event => setDraft(event.target.value)} required/>
-          <button className="primary" disabled={streaming && !autoplay}><Send size={16} aria-hidden="true"/> Send</button>
+          <input aria-label={t("Your question")} placeholder={t("Type a question…")} value={draft} maxLength={400} onFocus={stopPreview} onChange={event => setDraft(event.target.value)} required/>
+          <button className="primary" disabled={streaming && !autoplay}><Send size={16} aria-hidden="true"/> <LocalizedText>{"Send"}</LocalizedText></button>
         </form>
         <details id="demo-answers" open={answersOpen || undefined}>
-          <summary onClick={stopPreview}>Edit demo answers</summary>
-          {topics.map((topic, index) => <label key={topic.title}>{topic.title}<textarea maxLength={500} value={answers[index]} onChange={event => { const { value } = event.target; stopPreview(); setAnswers(previous => previous.map((answer, position) => position === index ? value : answer)); }}/></label>)}
+          <summary onClick={stopPreview}><LocalizedText>{"Edit demo answers"}</LocalizedText></summary>
+          {topics.map((topic, index) => (
+            <div className="shop-chat-answer-editor" key={topic.title}>
+              <label>
+                {t(topic.title)}
+                <textarea maxLength={500} value={t(answers[index])} onChange={event => {
+                  const { value } = event.target;
+                  stopPreview();
+                  setAnswers(previous => previous.map((answer, position) => position === index ? value : answer));
+                }}/>
+              </label>
+              <button type="button" className="shop-chat-test-answer" disabled={streaming && !autoplay} onClick={() => send(topic.question, index)}>
+                {t("Test answer")} <Send size={13} aria-hidden="true"/>
+              </button>
+            </div>
+          ))}
         </details>
       </div>
     </section>
   );
 }
 
-export default function Demo({ waitlist = false, platform, onClearPlatform, answersOpen = false }) {
-  return waitlist ? <Waitlist platform={platform} onClearPlatform={onClearPlatform}/> : <Chat answersOpen={answersOpen}/>;
+export default function Demo({ waitlist = false, platform, onClearPlatform, answersOpen = false, initialQuestion = "" }) {
+  return waitlist ? <Waitlist platform={platform} onClearPlatform={onClearPlatform}/> : <Chat answersOpen={answersOpen} initialQuestion={initialQuestion}/>;
 }

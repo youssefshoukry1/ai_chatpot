@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedText, useLandingLanguage } from "../../app/landing-language";
 import Link from "next/link";
 import { animate, LayoutGroup, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { ArrowRight, Building2, Check, Store, Users } from "lucide-react";
@@ -49,13 +50,14 @@ function RollingDigit({ digit, amount, place, hidden, reduceMotion }: { digit: n
 }
 
 function PlanPrice({ amount, maxDigits, yearly, reduceMotion }: { amount: number; maxDigits: number; yearly: boolean; reduceMotion: boolean | null }) {
+  const { german } = useLandingLanguage();
   const period = yearly ? "year" : "month";
   const digits = String(amount);
   const padded = digits.padStart(maxDigits, "0");
 
   return (
     <div className="pricing-preview-price">
-      <span className="sr-only" aria-live="polite">${amount} per {period}</span>
+      <span className="sr-only" aria-live="polite">${amount} {german ? "pro" : "per"} <LocalizedText>{period}</LocalizedText></span>
       <span className="pricing-preview-amount" aria-hidden="true">
         <span>$</span>
         <span className="pricing-preview-digits">
@@ -64,30 +66,31 @@ function PlanPrice({ amount, maxDigits, yearly, reduceMotion }: { amount: number
           ))}
         </span>
       </span>
-      <span aria-hidden="true"> / {period}</span>
+      <span aria-hidden="true"> / <LocalizedText>{period}</LocalizedText></span>
     </div>
   );
 }
 
 export default function PricingSection() {
+  const { t } = useLandingLanguage();
   const [yearly, setYearly] = useState(false);
   const reduceMotion = useReducedMotion();
 
   return (
     <section className="pricing-preview" aria-labelledby="pricing-heading">
       <header className="pricing-preview-heading">
-        <p className="site-page-label">Pricing preview</p>
-        <h1 id="pricing-heading">Find the right plan for <span>your store</span></h1>
-        <p>These are sample plans and prices. Final pricing and features will be announced when early access opens.</p>
+        <p className="site-page-label"><LocalizedText>{"Pricing preview"}</LocalizedText></p>
+        <h1 id="pricing-heading"><LocalizedText>{"Find the right plan for"}</LocalizedText> <span><LocalizedText>{"your store"}</LocalizedText></span></h1>
+        <p><LocalizedText>{"These are sample plans and prices. Final pricing and features will be announced when early access opens."}</LocalizedText></p>
       </header>
       <LayoutGroup>
-        <div className="pricing-preview-switch" role="group" aria-label="Billing period">
+        <div className="pricing-preview-switch" role="group" aria-label={t("Billing period")}>
           {[{ label: "Monthly", yearly: false }, { label: "Yearly", yearly: true }].map(option => (
             <button type="button" key={option.label} aria-pressed={yearly === option.yearly} onClick={() => setYearly(option.yearly)}>
               {yearly === option.yearly && (
                 <motion.span aria-hidden="true" layoutId={reduceMotion ? undefined : "pricing-period"} className="pricing-preview-thumb" transition={{ type: "spring", stiffness: 450, damping: 32 }}/>
               )}
-              <span>{option.label}</span>
+              <span><LocalizedText>{option.label}</LocalizedText></span>
             </button>
           ))}
         </div>
@@ -97,20 +100,20 @@ export default function PricingSection() {
           <article className="pricing-preview-card" data-featured={featured || undefined} key={name} style={{ animationDelay: `${(index + 4) * 400}ms` }}>
             <div className="pricing-preview-card-top">
               <Icon size={20} aria-hidden="true"/>
-              {featured && <span>For growing stores</span>}
+              {featured && <span><LocalizedText>{"For growing stores"}</LocalizedText></span>}
             </div>
             <h2>{name}</h2>
-            <p className="pricing-preview-plan-description">{description}</p>
+            <p className="pricing-preview-plan-description"><LocalizedText>{description}</LocalizedText></p>
             <PlanPrice amount={yearly ? annual : monthly} maxDigits={String(Math.max(monthly, annual)).length} yearly={yearly} reduceMotion={reduceMotion}/>
-            <Link href="/#waitlist" className="pricing-preview-action">Join the waitlist <ArrowRight size={16} aria-hidden="true"/></Link>
-            <h3>{name === "Enterprise" ? "Topics to discuss" : "Example use cases"}</h3>
+            <Link href="/#waitlist" className="pricing-preview-action"><LocalizedText>{"Join the waitlist"}</LocalizedText> <ArrowRight size={16} aria-hidden="true"/></Link>
+            <h3>{t(name === "Enterprise" ? "Topics to discuss" : "Example use cases")}</h3>
             <ul>
-              {examples.map(example => <li key={example}><Check size={16} aria-hidden="true"/>{example}</li>)}
+              {examples.map(example => <li key={example}><Check size={16} aria-hidden="true"/><LocalizedText>{example}</LocalizedText></li>)}
             </ul>
           </article>
         ))}
       </div>
-      <Link href="/demo" className="pricing-preview-demo">Try the live demo <ArrowRight size={16} aria-hidden="true"/></Link>
+      <Link href="/demo" className="pricing-preview-demo"><LocalizedText>{"Try the live demo"}</LocalizedText> <ArrowRight size={16} aria-hidden="true"/></Link>
     </section>
   );
 }

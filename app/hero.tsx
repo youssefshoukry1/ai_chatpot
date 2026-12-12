@@ -17,7 +17,7 @@ const topics = [
 ];
 
 export default function Hero() {
-  const { german } = useLandingLanguage();
+  const { german, t } = useLandingLanguage();
   return (
     <div className="shopreply-hero" lang={german ? "de" : "en"}>
       <InkOrbitHero
@@ -30,7 +30,7 @@ export default function Hero() {
         primaryCta={german ? "Frühzugang sichern" : "Get Early Access"}
         onPrimary={() => { window.location.hash = "waitlist"; }}
         secondaryCta={german ? "Demo ansehen" : "Watch Demo"}
-        demoSteps={demoSteps}
+        demoSteps={demoSteps.map(({ label, detail }) => ({ label: t(label), detail: t(detail) }))}
         proof={null}
         copyProof={
           <nav className="hero-topic-links" aria-label={german ? "Support-Themen" : "Support topics"}>
@@ -40,6 +40,7 @@ export default function Hero() {
           </nav>
         }
         sculptureLabel=""
+        sculptureHint={t("Drag to rotate · Click to reforge")}
         sculptureSeed={97}
       />
       <div className="hero-mist" aria-hidden="true"/>

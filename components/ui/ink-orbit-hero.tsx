@@ -9,6 +9,7 @@
 // No dependencies, no assets. React is the only import.
 
 import React from "react"
+import { useLandingLanguage } from "../../app/landing-language"
 
 export type InkDemoStep = { label: string; detail: string }
 
@@ -288,6 +289,7 @@ function Portrait({ index, size = 38, uid }: { index: number; size?: number; uid
 }
 
 function DemoDialog({ steps, onClose, reduced }: { steps: InkDemoStep[]; onClose: () => void; reduced: boolean }) {
+  const { t } = useLandingLanguage()
   const [elapsed, setElapsed] = React.useState(0)
   const [run, setRun] = React.useState(0)
   const closeRef = React.useRef(null as HTMLButtonElement | null)
@@ -320,13 +322,13 @@ function DemoDialog({ steps, onClose, reduced }: { steps: InkDemoStep[]; onClose
   const done = elapsed >= total
   return (
     <div className="ih-modal" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="ih-dialog" role="dialog" aria-modal="true" aria-label="Product demo">
+      <div className="ih-dialog" role="dialog" aria-modal="true" aria-label={t("Product demo")}>
         <div className="ih-dialog-head">
           <span>
             <i className="ih-live" />
             {done ? "run complete · " + total.toFixed(1) + "s" : "workflow running · " + elapsed.toFixed(1) + "s"}
           </span>
-          <button ref={closeRef} type="button" className="ih-icon-btn" onClick={onClose} aria-label="Close demo">
+          <button ref={closeRef} type="button" className="ih-icon-btn" onClick={onClose} aria-label={t("Close demo")}>
             <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
               <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
@@ -353,7 +355,7 @@ function DemoDialog({ steps, onClose, reduced }: { steps: InkDemoStep[]; onClose
         <div className="ih-dialog-foot">
           <span>{done ? "Sample workflow complete." : "Previewing a sample customer question."}</span>
           <button type="button" className="ih-btn ih-btn-ghost" onClick={() => setRun((r) => r + 1)} disabled={!done}>
-            Replay
+            {t("Replay")}
           </button>
         </div>
       </div>
