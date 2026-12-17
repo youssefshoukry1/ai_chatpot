@@ -1,14 +1,9 @@
 "use client";
 
-import { PackageSearch, RotateCcw, Sparkles, Truck } from "lucide-react";
+import { PackageSearch, RotateCcw, Truck } from "lucide-react";
 import InkOrbitHero from "../components/ui/ink-orbit-hero";
+import { Waitlist } from "./demo";
 import { useLandingLanguage } from "./landing-language";
-
-const demoSteps = [
-  { label: "Question", detail: "A shopper asks how long standard shipping takes." },
-  { label: "Match", detail: "The assistant matches the question to the store's shipping policy." },
-  { label: "Reply", detail: "The assistant shares the delivery window and free shipping threshold." },
-];
 
 const topics = [
   { href: "#shipping", label: "Shipping", de: "Versand", Icon: Truck },
@@ -23,21 +18,22 @@ export default function Hero() {
       <InkOrbitHero
         theme="dark"
         className="shopreply-open-hero"
-        copyBadge={<><Sparkles size={14} aria-hidden="true"/>{german ? "Kundenservice für Onlineshops" : "Customer support for online stores"}</>}
-        titleTop={german ? "Support, der" : "Support that"}
-        titleAccent={[german ? "deinen Shop kennt." : "knows your store."]}
-        description={german ? "Beantworte Fragen zu Versand, Retouren und Sendungsverfolgung nach deinen Shop-Richtlinien. So bleibt deinem Team mehr Zeit für Anliegen, die persönliche Hilfe brauchen." : "Answer shipping, returns, and tracking questions with your own store policies, so your team can focus on the requests that need a human."}
-        primaryCta={german ? "Frühzugang sichern" : "Get Early Access"}
-        onPrimary={() => { window.location.hash = "waitlist"; }}
-        secondaryCta={german ? "Demo ansehen" : "Watch Demo"}
-        demoSteps={demoSteps.map(({ label, detail }) => ({ label: t(label), detail: t(detail) }))}
+        titleTop={german ? "Kundenservice" : "Customer support"}
+        titleAccent={[german ? "für deinen Onlineshop." : "for your online store."]}
+        description={german ? "Shopreply beantwortet Fragen zu Lieferzeiten, Retouren und Sendungsverfolgung anhand deiner Shop-Richtlinien. Passe in der Live-Demo eine Beispielantwort an und stelle dieselbe Frage erneut, um die Änderung zu testen." : "Shopreply answers questions about delivery times, returns, and order tracking based on your store policies. In the live demo, you can edit a sample answer and ask the same question again to see how the reply changes."}
+        primaryCta=""
+        secondaryCta=""
         proof={null}
         copyProof={
+          <>
           <nav className="hero-topic-links" aria-label={german ? "Support-Themen" : "Support topics"}>
             {topics.map(({ href, label, de, Icon }) => (
               <a key={href} href={href}><Icon size={16} aria-hidden="true"/>{german ? de : label}</a>
             ))}
           </nav>
+          <Waitlist inline/>
+          <a className="hero-demo-link" href="#demo">{german ? "Live-Demo ausprobieren" : "Try the live demo"}</a>
+          </>
         }
         sculptureLabel=""
         sculptureHint={t("Drag to rotate · Click to reforge")}

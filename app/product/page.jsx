@@ -6,7 +6,7 @@ export const metadata = { title: "Product | Shopreply" };
 
 const features = [
   { title: "Start with your store policies", detail: "Use your own wording for delivery estimates, return windows, and tracking instructions.", href: "/demo#demo-answers", action: "Edit sample answers" },
-  { title: "See how the reply is grounded", detail: "Compare two return requests against the same sample policy and see which rule shapes each answer.", href: "/#policy-example-heading", action: "See the policy example" },
+  { title: "See how the reply is grounded", detail: "Edit a sample shipping answer and test how the reply changes.", href: "/#policy-example-heading", action: "See the policy example" },
   { title: "Know when support should step in", detail: "See an example of a case that needs human review and the context the team would receive.", href: "/#handoff-heading", action: "See the handoff example" },
 ];
 

@@ -1,20 +1,21 @@
 "use client";
 
 import { LocalizedText, useLandingLanguage } from "./landing-language";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { platformNames } from "./waitlist-platforms";
 import { damagedOrderReply, shippingReply } from "./support-replies";
 import { ArrowRight, Check, Ellipsis, Mail, MapPin, MessageSquare, RotateCcw, Send, Sparkles } from "lucide-react";
 
 const topics = [
-  { title: "Shipping", Icon: Sparkles, question: "How long does shipping take?", match: /\b(ship\w*|deliver\w*|arrival|versand\w*|lieferzeit\w*)\b|\bwhen\b.*\barrive\b|\bwann\b.*\b(?:kommt|ankommen)\b/i, answer: shippingReply },
-  { title: "Returns", Icon: RotateCcw, question: "What is your return policy?", match: /\b(return\w*|refund\w*|exchange\w*|retour\w*|rückgab\w*|zurückgeb\w*|umtausch\w*|erstatt\w*)\b/i, answer: "You can return unused items within 30 days of delivery. Reply to your order confirmation to get started." },
-  { title: "Tracking", Icon: MapPin, question: "Where is my order?", match: /\b(track\w*|sendungsverfolg\w*|sendungsnummer\w*|verfolgen)\b/i, answer: "Use the tracking link in your shipping confirmation email. If you haven't received it, reply to your order confirmation for help." },
+  { title: "Shipping", summary: "Standard delivery: 3–5 business days. Free shipping over $75.", Icon: Sparkles, question: "How long does shipping take?", match: /\b(ship\w*|deliver\w*|arrival|versand\w*|lieferzeit\w*)\b|\bwhen\b.*\barrive\b|\bwann\b.*\b(?:kommt|ankommen)\b/i, answer: shippingReply },
+  { title: "Returns", summary: "Unused items are eligible for return within 30 days of delivery.", Icon: RotateCcw, question: "What is your return policy?", match: /\b(return\w*|refund\w*|exchange\w*|retour\w*|rückgab\w*|zurückgeb\w*|umtausch\w*|erstatt\w*)\b/i, answer: "You can return unused items within 30 days of delivery. Reply to your order confirmation to get started." },
+  { title: "Tracking", summary: "Open the tracking link in your shipping confirmation.", Icon: MapPin, question: "Where is my order?", match: /\b(track\w*|sendungsverfolg\w*|sendungsnummer\w*|verfolgen)\b/i, answer: "Use the tracking link in your shipping confirmation email. If you haven't received it, reply to your order confirmation for help." },
 ];
 
 const initialConversation = [{ input: topics[0].question, answer: [topics[0].answer], policy: true, time: "10:24 AM" }];
 
-function Waitlist({ platform, onClearPlatform }) {
+export function Waitlist({ platform = null, onClearPlatform = undefined, inline = false }) {
+  const emailId = useId();
   const { german, t } = useLandingLanguage();
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
@@ -45,44 +46,50 @@ function Waitlist({ platform, onClearPlatform }) {
     }
   }
 
+  const form = (
+    <form className="signup-form" onSubmit={submit}>
+      {platform && (
+        <div className="signup-platform" key={platform}>
+          <span className="signup-platform-badge" role="status">
+            <Check size={14} aria-hidden="true"/>
+            <span><LocalizedText>{"Integration interest:"}</LocalizedText> <strong>{platformNames[platform]}</strong></span>
+          </span>
+          <button type="button" onClick={event => {
+            event.currentTarget.form.elements.namedItem("email")?.focus({ preventScroll: true });
+            onClearPlatform?.();
+          }}><LocalizedText>{"Remove"}</LocalizedText></button>
+        </div>
+      )}
+      <div className="signup-fields">
+        <label className="signup-email" htmlFor={emailId}>
+          <Mail size={17} aria-hidden="true"/>
+          <span className="sr-only"><LocalizedText>{"Store email address"}</LocalizedText></span>
+          <input id={emailId} name="email" type="email" autoComplete="email" placeholder={t("Enter your store email…")} maxLength={254} required onChange={() => {
+            if (!joined) return;
+            setJoined(false);
+            setStatus("");
+          }}/>
+        </label>
+        <button type="submit" className="primary signup-button" data-joined={joined} disabled={sending || joined}>
+          {joined ? <>{t("Joined")} <Check size={16} aria-hidden="true"/></> : <>{t(sending ? "Joining…" : "Join the waitlist")} <ArrowRight size={16} aria-hidden="true"/></>}
+        </button>
+      </div>
+      <div className="signup-status" data-joined={joined} role="status">{german && status.startsWith("You're on the waitlist. Your interest in ")
+        ? `Du stehst auf der Warteliste. Dein Interesse an ${status.slice("You're on the waitlist. Your interest in ".length, -" was recorded.".length)} wurde gespeichert.`
+        : t(status)}</div>
+      {!status && <p className="signup-note"><LocalizedText>{"No credit card required."}</LocalizedText></p>}
+    </form>
+  );
+
+  if (inline) return <div className="hero-waitlist">{form}</div>;
+
   return (
     <section id="waitlist" className="signup-section" aria-labelledby="waitlist-heading">
       <div className="signup-panel">
         <p className="signup-kicker"><Sparkles size={13} aria-hidden="true"/> <LocalizedText>{"Early Access Beta"}</LocalizedText></p>
         <h2 id="waitlist-heading"><LocalizedText>{"Give your shoppers faster answers."}</LocalizedText></h2>
         <p className="signup-lede"><LocalizedText>{"Join the Shopreply beta and be among the first to try support that uses your store’s own policies."}</LocalizedText></p>
-        <form className="signup-form" onSubmit={submit}>
-          {platform && (
-            <div className="signup-platform" key={platform}>
-              <span className="signup-platform-badge" role="status">
-                <Check size={14} aria-hidden="true"/>
-                <span><LocalizedText>{"Integration interest:"}</LocalizedText> <strong>{platformNames[platform]}</strong></span>
-              </span>
-              <button type="button" onClick={event => {
-                event.currentTarget.form.elements.namedItem("email")?.focus({ preventScroll: true });
-                onClearPlatform?.();
-              }}><LocalizedText>{"Remove"}</LocalizedText></button>
-            </div>
-          )}
-          <div className="signup-fields">
-            <label className="signup-email" htmlFor="email">
-              <Mail size={17} aria-hidden="true"/>
-              <span className="sr-only"><LocalizedText>{"Store email address"}</LocalizedText></span>
-              <input id="email" name="email" type="email" autoComplete="email" placeholder={t("Enter your store email…")} maxLength={254} required onChange={() => {
-                if (!joined) return;
-                setJoined(false);
-                setStatus("");
-              }}/>
-            </label>
-            <button type="submit" className="primary signup-button" data-joined={joined} disabled={sending || joined}>
-              {joined ? <>{t("Joined")} <Check size={16} aria-hidden="true"/></> : <>{t(sending ? "Joining…" : "Join the waitlist")} <ArrowRight size={16} aria-hidden="true"/></>}
-            </button>
-          </div>
-          <div className="signup-status" data-joined={joined} role="status">{german && status.startsWith("You're on the waitlist. Your interest in ")
-            ? `Du stehst auf der Warteliste. Dein Interesse an ${status.slice("You're on the waitlist. Your interest in ".length, -" was recorded.".length)} wurde gespeichert.`
-            : t(status)}</div>
-          {!status && <p className="signup-note"><LocalizedText>{"No credit card required."}</LocalizedText></p>}
-        </form>
+        {form}
       </div>
     </section>
   );
@@ -91,7 +98,7 @@ function Waitlist({ platform, onClearPlatform }) {
 
 const previewDuration = 6500;
 
-function Chat({ answersOpen = false, initialQuestion = "" }) {
+function Chat({ answersOpen = false, initialQuestion = "", autoplayExamples = true, Workflow }) {
   const { german, t } = useLandingLanguage();
   const [messages, setMessages] = useState(initialQuestion ? [] : initialConversation);
   const [draft, setDraft] = useState("");
@@ -99,7 +106,7 @@ function Chat({ answersOpen = false, initialQuestion = "" }) {
   const threadRef = useRef(null);
   const nextTopic = useRef(0);
   const sentInitialQuestion = useRef(false);
-  const [autoplay, setAutoplay] = useState(!initialQuestion);
+  const [autoplay, setAutoplay] = useState(autoplayExamples && !initialQuestion);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [inView, setInView] = useState(false);
   const [previewRun, setPreviewRun] = useState(0);
@@ -109,6 +116,10 @@ function Chat({ answersOpen = false, initialQuestion = "" }) {
 
   useEffect(() => {
     if (streamAnswer === null) return;
+    if (reducedMotion) {
+      setStreamAnswer(null);
+      return;
+    }
 
     const words = streamAnswer.answer.map(t).join(" ").match(/\S+\s*/g) ?? [];
     const wordsPerTick = Math.max(1, Math.ceil(words.length / 80));
@@ -127,7 +138,7 @@ function Chat({ answersOpen = false, initialQuestion = "" }) {
 
     timer = window.setTimeout(revealNext, streamAnswer.delay);
     return () => window.clearTimeout(timer);
-  }, [streamAnswer, t]);
+  }, [streamAnswer, t, reducedMotion]);
 
   useEffect(() => {
     const thread = threadRef.current;
@@ -139,7 +150,7 @@ function Chat({ answersOpen = false, initialQuestion = "" }) {
     const syncMotion = () => setReducedMotion(preference.matches);
     syncMotion();
     preference.addEventListener("change", syncMotion);
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: .35 });
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.intersectionRatio >= .35), { threshold: .35 });
     if (threadRef.current) observer.observe(threadRef.current);
 
     return () => {
@@ -159,14 +170,14 @@ function Chat({ answersOpen = false, initialQuestion = "" }) {
       nextTopic.current = (index + 1) % topics.length;
       setVisibleAnswer("");
       setMessages([{ input: topic.question, answer, policy: true, time: "10:24 AM" }]);
-      setStreamAnswer({ answer, delay: 650 });
+      setStreamAnswer({ answer, delay: Workflow ? 1250 : 650 });
       setPreviewRun(value => value + 1);
       timer = window.setTimeout(playNext, previewDuration);
     }
 
     timer = window.setTimeout(playNext, 550);
     return () => window.clearTimeout(timer);
-  }, [answers, autoplay, inView, reducedMotion]);
+  }, [answers, autoplay, inView, reducedMotion, Workflow]);
 
   function stopPreview() {
     if (!autoplay) return;
@@ -191,7 +202,7 @@ function Chat({ answersOpen = false, initialQuestion = "" }) {
     const time = new Intl.DateTimeFormat(german ? "de" : "en", { hour: "numeric", minute: "2-digit" }).format(new Date());
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setVisibleAnswer("");
-      setStreamAnswer({ answer, delay: 180 });
+      setStreamAnswer({ answer, delay: Workflow ? 850 : 180 });
     }
     setMessages(previous => [...previous, { input, answer, policy: matched.length > 0, time, tested }]);
     setDraft("");
@@ -205,7 +216,12 @@ function Chat({ answersOpen = false, initialQuestion = "" }) {
     sendInitialQuestion();
   }, [initialQuestion]);
 
-  return (
+  function togglePreview() {
+    if (autoplay) stopPreview();
+    else setAutoplay(true);
+  }
+
+  const chat = (
     <section className="chat shop-chat" id="demo" tabIndex={-1} aria-label={t("Interactive chatbot demo")}>
       <header className="chat-header">
         <span className="shop-chat-mark"><Sparkles size={24} aria-hidden="true"/></span>
@@ -215,8 +231,7 @@ function Chat({ answersOpen = false, initialQuestion = "" }) {
           <summary aria-label={t("Conversation options")}><Ellipsis size={19} aria-hidden="true"/></summary>
           <div className="shop-chat-menu-panel">
             {!reducedMotion && <button type="button" onClick={event => {
-              if (autoplay) stopPreview();
-              else setAutoplay(true);
+              togglePreview();
               event.currentTarget.closest("details").open = false;
             }}>{t(autoplay ? "Pause examples" : "Play examples")}</button>}
             <button type="button" onClick={event => {
@@ -240,13 +255,15 @@ function Chat({ answersOpen = false, initialQuestion = "" }) {
         {messages.map(({ input, answer, policy, time, tested }, index) => {
           const writing = streaming && index === messages.length - 1;
           return (
-          <div className="exchange" key={index}>
+          <div className="exchange" key={`${previewRun}-${index}`}>
             <div className="shop-chat-question"><p className="bubble shopper">{t(input)}</p><small>{time}</small></div>
             <div className="shop-chat-reply">
               <Sparkles size={20} aria-hidden="true"/>
               <div>
                 {writing ? (
-                  <p className="bubble shop-chat-stream" aria-hidden="true">{visibleAnswer}<span className="shop-chat-cursor"/></p>
+                  Workflow && !visibleAnswer
+                    ? <span className="workflow-typing" aria-hidden="true"><i/><i/><i/></span>
+                    : <p className="bubble shop-chat-stream" aria-hidden="true">{visibleAnswer}<span className="shop-chat-cursor"/></p>
                 ) : <p className="bubble" data-tested={tested || undefined}>{answer.map(t).join(" ")}</p>}
                 {policy && !writing && <small className="shop-chat-policy"><Check size={13} aria-hidden="true"/> <LocalizedText>{"Answered via Store Policy"}</LocalizedText></small>}
               </div>
@@ -265,7 +282,7 @@ function Chat({ answersOpen = false, initialQuestion = "" }) {
       <div className="chat-controls">
         <form className="input-row" onSubmit={event => { event.preventDefault(); send(draft); }}>
           <MessageSquare size={17} className="shop-chat-input-icon" aria-hidden="true"/>
-          <input aria-label={t("Your question")} placeholder={t("Type a question…")} value={draft} maxLength={400} onFocus={stopPreview} onChange={event => setDraft(event.target.value)} required/>
+          <input aria-label={t("Your question")} placeholder={t("Type a question…")} value={draft} maxLength={400} onFocus={stopPreview} onChange={event => { stopPreview(); setDraft(event.target.value); }} required/>
           <button className="primary" disabled={streaming && !autoplay}><Send size={16} aria-hidden="true"/> <LocalizedText>{"Send"}</LocalizedText></button>
         </form>
         <details id="demo-answers" open={answersOpen || undefined}>
@@ -289,8 +306,22 @@ function Chat({ answersOpen = false, initialQuestion = "" }) {
       </div>
     </section>
   );
+
+  if (!Workflow) return chat;
+  const latest = messages.at(-1);
+  return (
+    <Workflow
+      message={latest}
+      summaries={latest?.answer.map(text => topics.find(topic => topic.answer === text)?.summary ?? text)}
+      waiting={streaming && !visibleAnswer}
+      autoplay={autoplay}
+      togglePreview={togglePreview}
+      stopPreview={stopPreview}
+      disabled={streaming && !autoplay}
+    >{chat}</Workflow>
+  );
 }
 
-export default function Demo({ waitlist = false, platform, onClearPlatform, answersOpen = false, initialQuestion = "" }) {
-  return waitlist ? <Waitlist platform={platform} onClearPlatform={onClearPlatform}/> : <Chat answersOpen={answersOpen} initialQuestion={initialQuestion}/>;
+export default function Demo({ waitlist = false, platform, onClearPlatform, ...chatProps }) {
+  return waitlist ? <Waitlist platform={platform} onClearPlatform={onClearPlatform}/> : <Chat {...chatProps}/>;
 }

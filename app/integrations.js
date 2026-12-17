@@ -1,18 +1,12 @@
 "use client";
 
 import { LocalizedText } from "./landing-language";
-import { ArrowDownLeft, ArrowUpRight, BookOpen, Check, MessagesSquare, ShieldCheck, ShoppingBag, Store, Timer } from "lucide-react";
+import { MessagesSquare, ShieldCheck, Timer } from "lucide-react";
 import { useInView } from "framer-motion";
 import { useRef, useState } from "react";
 import Demo from "./demo";
 import FAQ from "./faq";
-import SectionReveal from "./section-reveal";
-import { platformNames } from "./waitlist-platforms";
-
-const integrations = [
-  { id: "shopify", Icon: ShoppingBag, description: "Register your interest in connecting a Shopify storefront." },
-  { id: "woocommerce", Icon: Store, description: "Register your interest in connecting a WooCommerce store." },
-];
+import IntegrationMap from "./integration-map";
 
 const reasons = [
   { title: "Store policy answers", description: "See how replies follow the rules in your sample store policy.", Icon: ShieldCheck },
@@ -26,35 +20,8 @@ export default function SignupAndIntegrations() {
   const reasonsInView = useInView(reasonsRef, { once: true, amount: 0.2 });
 
   return <>
-    <SectionReveal direction="bottom">
-    <section className="integration-section" id="integrations" aria-labelledby="integrations-heading">
-      <div className="integration-wrap">
-        <header className="integration-heading">
-          <h2 id="integrations-heading"><LocalizedText>{"Where Shopreply fits in your store"}</LocalizedText></h2>
-          <p><LocalizedText>{"Try answers based on your store policies today. Tell us which platform you’d like us to connect next."}</LocalizedText></p>
-        </header>
-        <div className="integration-grid">
-          <article className="integration-card integration-card-ready">
-            <span className="integration-icon"><BookOpen size={22} aria-hidden="true"/></span>
-            <span className="integration-status"><Check size={13} aria-hidden="true"/> <LocalizedText>{"Available in demo"}</LocalizedText></span>
-            <h3><LocalizedText>{"Store policies"}</LocalizedText></h3>
-            <p><LocalizedText>{"Customize replies to shipping, returns, and order-tracking questions using your own wording."}</LocalizedText></p>
-            <a href="#demo-answers" onClick={() => document.getElementById("demo-answers")?.setAttribute("open", "")}><LocalizedText>{"Edit sample answers"}</LocalizedText> <ArrowUpRight size={15} aria-hidden="true"/></a>
-          </article>
-          {integrations.map(({ id, Icon, description }) => (
-            <article key={id} className="integration-card" data-selected={platform === id}>
-              <span className="integration-icon"><Icon size={22} aria-hidden="true"/></span>
-              <span className="integration-status"><LocalizedText>{"Proposed integration"}</LocalizedText></span>
-              <h3>{platformNames[id]}</h3>
-              <p><LocalizedText>{description}</LocalizedText></p>
-              <a href="#waitlist" onClick={() => setPlatform(id)}><LocalizedText>{"Register interest"}</LocalizedText> <ArrowDownLeft size={15} aria-hidden="true"/></a>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-    </SectionReveal>
-    <SectionReveal direction="left" className="section-reveal-faq"><FAQ/></SectionReveal>
+    <IntegrationMap onRegister={setPlatform}/>
+    <div className="section-reveal-faq"><FAQ/></div>
     <section className="why-shopreply" ref={reasonsRef} data-entered={reasonsInView} aria-labelledby="why-shopreply-heading">
       <h2 id="why-shopreply-heading"><LocalizedText>{"Why Shopreply"}</LocalizedText></h2>
       <ul>
@@ -67,8 +34,8 @@ export default function SignupAndIntegrations() {
         ))}
       </ul>
     </section>
-    <SectionReveal direction="bottom" className="section-reveal-signup">
+    <div className="section-reveal-signup">
       <Demo waitlist platform={platform} onClearPlatform={() => setPlatform(null)}/>
-    </SectionReveal>
+    </div>
   </>;
 }

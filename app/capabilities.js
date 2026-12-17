@@ -2,8 +2,8 @@
 
 import { LocalizedText } from "./landing-language";
 import { ArrowRight, Check, ChevronRight, LockKeyhole, MessageSquare } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { useInView } from "framer-motion";
 
 const topics = [
   {
@@ -53,7 +53,6 @@ const topics = [
   },
 ];
 
-const scrollPause = 520;
 
 function TicketPreview({ topic, selected, animate }) {
   return (
@@ -93,134 +92,125 @@ function TicketPreview({ topic, selected, animate }) {
 
 export default function Capabilities() {
   const [activeId, setActiveId] = useState(topics[0].id);
-  const [hasSelectedTopic, setHasSelectedTopic] = useState(false);
-  const reduceMotion = useReducedMotion();
+  const [animate, setAnimate] = useState(false);
+  const trackRef = useRef(null);
   const stageRef = useRef(null);
-  const topicsRef = useRef(null);
+
+  const entered = useInView(stageRef, { once: true, margin: "0px 0px -12% 0px" });
+  const navigate = useRef(null);
 
   useEffect(() => {
+    const track = trackRef.current;
     const stage = stageRef.current;
-    const topicList = topicsRef.current;
+    const motion = window.matchMedia("(min-width: 761px) and (prefers-reduced-motion: no-preference)");
     let frame = 0;
-    let lastStep = 0;
-    let pauseUntil = 0;
+    let previousStep;
+    let top = 0;
+    let distance = 0;
 
-    function getScrollPosition() {
-      const { position, top } = getComputedStyle(stage);
-      const sticky = position === "sticky";
-      const region = (sticky ? stage.parentElement : topicList).getBoundingClientRect();
-      const start = sticky ? parseFloat(top) : window.innerHeight * 0.55;
-      const distance = Math.max(1, sticky ? region.height - stage.offsetHeight : region.height);
-      return { sticky, offset: start - region.top, distance };
-    }
-
-    function updateStep(selectTopic) {
-      const { offset, distance } = getScrollPosition();
-      const progress = offset / distance;
-      const step = Math.max(0, Math.min(topics.length - 1, Math.floor(progress * topics.length)));
-
-      if (selectTopic && step !== lastStep) {
-        setHasSelectedTopic(true);
-        setActiveId(topics[step].id);
-      }
-      lastStep = step;
+    function syncScroll() {
+      frame = 0;
+      if (!distance) return;
+      const offset = top - track.getBoundingClientRect().top;
+      const position = Math.max(0, Math.min(1, offset / distance)) * topics.length;
+      const step = Math.min(topics.length - 1, Math.floor(position));
+      stage.style.setProperty("--cap-progress", String(position - step));
+      if (step === previousStep) return;
+      previousStep = step;
+      setAnimate(true);
+      setActiveId(topics[step].id);
     }
 
     function onScroll() {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        updateStep(true);
+      if (!frame) frame = requestAnimationFrame(syncScroll);
+    }
+
+    function measure() {
+      // On short screens let the heading scroll away, keeping the ticket in view.
+      const available = window.innerHeight - 16;
+      const grid = stage.querySelector(".capabilities-grid");
+      const pinned = motion.matches && grid.offsetHeight + 76 <= available;
+      top = Math.min(76, available - stage.offsetHeight);
+      stage.style.setProperty("--cap-top", top + "px");
+      track.dataset.pinned = String(pinned);
+      distance = pinned ? track.offsetHeight - stage.offsetHeight : 0;
+      if (!pinned) previousStep = undefined;
+      onScroll();
+    }
+
+    function selectTopic(index, fromHash = false) {
+      setAnimate(true);
+      setActiveId(topics[index].id);
+      if (!distance) return;
+      const offset = top - track.getBoundingClientRect().top;
+      const target = distance * (index + 0.5) / topics.length;
+      const inStage = offset >= 0 && offset <= distance;
+      window.scrollTo({
+        top: window.scrollY + target - offset,
+        behavior: inStage && !fromHash ? "instant" : "smooth",
       });
     }
 
-    function onWheel(event) {
-      if (event.ctrlKey || event.shiftKey || !event.cancelable || event.deltaY === 0 || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-      if (event.deltaY < 0) {
-        pauseUntil = 0;
-        return;
-      }
-
-      const { sticky, offset, distance } = getScrollPosition();
-      if (!sticky || offset >= distance) return;
-
-      const deltaUnit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
-      if (offset + event.deltaY * deltaUnit < 0) return;
-
-      const now = performance.now();
-      if (offset >= 0 && now < pauseUntil) {
-        event.preventDefault();
-        return;
-      }
-
-      const stepDistance = distance / topics.length;
-      const nextStep = offset < 0 ? 0 : Math.floor(offset / stepDistance) + 1;
-      if (nextStep >= topics.length) return;
-
-      event.preventDefault();
-      pauseUntil = now + scrollPause;
-      // Land just inside the next step so scroll rounding cannot select the previous one.
-      window.scrollBy({ top: nextStep * stepDistance - offset + 2, behavior: "instant" });
-    }
-
     function syncTopic() {
-      const id = window.location.hash.slice(1);
-      const linkedTopic = topics.find(topic => topic.id === id);
-      if (linkedTopic) setActiveId(linkedTopic.id);
-      updateStep(!linkedTopic);
+      const index = topics.findIndex(topic => topic.id === window.location.hash.slice(1));
+      if (index >= 0) selectTopic(index, true);
     }
 
+    navigate.current = selectTopic;
+    measure();
     syncTopic();
-    window.addEventListener("wheel", onWheel, { passive: false });
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    motion.addEventListener("change", measure);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", measure);
     window.addEventListener("hashchange", syncTopic);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("wheel", onWheel);
+      observer.disconnect();
+      motion.removeEventListener("change", measure);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", measure);
       window.removeEventListener("hashchange", syncTopic);
     };
   }, []);
 
   return (
     <section className="capabilities" id="policies" aria-labelledby="capabilities-heading">
-      <div className="capabilities-track">
-        <div className="capabilities-wrap" ref={stageRef}>
+      <div className="capabilities-track" ref={trackRef}>
+        <div className="capabilities-wrap" ref={stageRef} data-entered={entered}>
           <p className="cap-kicker"><LocalizedText>{"Platform capabilities"}</LocalizedText></p>
           <h2 id="capabilities-heading"><LocalizedText>{"One platform for every customer request"}</LocalizedText> <span><LocalizedText>{"From shipping and returns to order tracking."}</LocalizedText></span></h2>
           <div className="capabilities-grid">
-            <div className="cap-topics" ref={topicsRef} role="group" aria-label="Support topics">
+            <div className="cap-topics" role="group" aria-label="Support topics">
               {topics.map((topic, index) => {
                 const selected = topic.id === activeId;
                 const Indicator = selected ? ArrowRight : ChevronRight;
 
                 return (
-                  <button key={topic.id} id={topic.id} type="button" className="cap-topic" aria-pressed={selected} aria-controls="cap-ticket-preview" onClick={() => {
-                    if (!selected) setHasSelectedTopic(true);
-                    setActiveId(topic.id);
+                  <div key={topic.id}>
+                  <button id={topic.id} type="button" className="cap-topic" aria-pressed={selected} aria-controls="cap-ticket-preview cap-mobile-preview" onClick={() => {
+                    navigate.current(index);
                     window.history.replaceState(window.history.state, "", "#" + topic.id);
                   }}>
-                    {selected && (
-                      <motion.span
-                        className="cap-topic-indicator"
-                        aria-hidden="true"
-                        layoutId={reduceMotion ? undefined : "cap-topic-indicator"}
-                        transition={{ duration: 0.26, ease: "easeOut" }}
-                      />
-                    )}
+                    {selected && <span className="cap-topic-indicator" aria-hidden="true"/>}
                     <span className="cap-topic-number" aria-hidden="true">0{index + 1}</span>
                     <span className="cap-topic-title"><LocalizedText>{topic.title}</LocalizedText><span className="cap-topic-arrow" aria-hidden="true"><Indicator size={17}/></span></span>
                     <span className="cap-topic-description"><LocalizedText>{topic.description}</LocalizedText></span>
                     {selected && <span className="cap-topic-note"><Check size={13} aria-hidden="true"/><LocalizedText>{topic.note}</LocalizedText></span>}
                   </button>
+                  {selected && (
+                    <div className="cap-mobile-preview" id="cap-mobile-preview" aria-live="polite">
+                      <TicketPreview key={topic.id} topic={topic} selected animate={entered && animate}/>
+                    </div>
+                  )}
+                  </div>
                 );
               })}
             </div>
             <div id="cap-ticket-preview" className="cap-previews" aria-live="polite">
               {topics.map(topic => (
-                <TicketPreview key={topic.id} topic={topic} selected={topic.id === activeId} animate={hasSelectedTopic}/>
+                <TicketPreview key={topic.id} topic={topic} selected={topic.id === activeId} animate={entered && animate}/>
               ))}
             </div>
           </div>

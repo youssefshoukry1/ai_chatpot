@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowRight, BookOpen, Globe, Mail, MessageSquare, PackageSearch, RotateCcw, SlidersHorizontal, Truck } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, Globe, Mail, Menu, MessageSquare, PackageSearch, RotateCcw, SlidersHorizontal, Truck, X } from "lucide-react";
 import Link from "next/link";
+import { useRef, useState } from "react";
 import { DropdownNavigation } from "../components/ui/dropdown-navigation";
 import { useLandingLanguage } from "./landing-language";
 
@@ -53,6 +54,19 @@ function localizeLink({ label, de, hint, deHint, href, Icon }, german) {
 
 export function Navbar() {
   const { german, setGerman } = useLandingLanguage();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileToggle = useRef(null);
+
+  function openAnswerEditor(href) {
+    if (href === "/demo#demo-answers" && window.location.pathname === "/demo") {
+      document.getElementById("demo-answers")?.setAttribute("open", "");
+    }
+  }
+
+  function navigateMobile(href) {
+    openAnswerEditor(href);
+    setMobileOpen(false);
+  }
   const items = navigation.map(({ title, german: translatedTitle, items }) => ({
     id: title.toLowerCase(),
     label: german ? translatedTitle : title,
@@ -63,24 +77,47 @@ export function Navbar() {
     { id: "customers", label: german ? "Kunden" : "Customers", href: "/customers" },
     { id: "pricing", label: german ? "Preise" : "Pricing", href: "/pricing" },
   );
-  return <header className="site-header sticky top-0" lang={german ? "de" : "en"}>
-    <div className="nav">
-      <Brand/>
-      <DropdownNavigation
-        items={items}
-        label={german ? "Hauptnavigation" : "Main navigation"}
-        onNavigate={href => {
-          if (href === "/demo#demo-answers" && window.location.pathname === "/demo") document.getElementById("demo-answers")?.setAttribute("open", "");
-        }}
-      />
-      <div className="nav-actions">
-        <div className="nav-language" role="group" aria-label={german ? "Sprache" : "Language"}>
+  const languageControl = (
+<div className="nav-language" role="group" aria-label={german ? "Sprache" : "Language"}>
           <Globe size={15} aria-hidden="true"/>
           <button type="button" aria-label="English" aria-pressed={!german} onClick={() => setGerman(false)}>EN</button>
           <span aria-hidden="true">/</span>
           <button type="button" aria-label="Deutsch" aria-pressed={german} onClick={() => setGerman(true)}>DE</button>
         </div>
-        <button className="nav-sign-in text-slate-700 hover:text-black" type="button" disabled>{german ? "Anmelden" : "Sign in"}</button>
+  );
+  return <header className="site-header sticky top-0" lang={german ? "de" : "en"} onKeyDown={event => {
+    if (event.key === "Escape" && mobileOpen) {
+      setMobileOpen(false);
+      mobileToggle.current?.focus();
+    }
+  }}>
+    <div className="nav">
+      <Brand/>
+      <div className="mobile-nav-controls">
+        {languageControl}
+        <button ref={mobileToggle} className="mobile-nav-toggle" type="button" aria-controls="mobile-nav-panel" aria-expanded={mobileOpen} aria-label={mobileOpen ? (german ? "Menü schließen" : "Close menu") : (german ? "Menü öffnen" : "Open menu")} onClick={() => setMobileOpen(open => !open)}>
+          {mobileOpen ? <X size={21} aria-hidden="true"/> : <Menu size={21} aria-hidden="true"/>}
+        </button>
+      </div>
+      <nav className="mobile-nav-panel" id="mobile-nav-panel" aria-label={german ? "Mobile Navigation" : "Mobile navigation"} hidden={!mobileOpen}>
+        {items.map(item => item.links ? (
+          <details key={item.id} name="mobile-navigation">
+            <summary>{item.label}<ChevronDown size={16} aria-hidden="true"/></summary>
+            {item.links.map(link => <Link key={link.href} href={link.href} onClick={() => navigateMobile(link.href)}><link.Icon size={16} aria-hidden="true"/>{link.label}</Link>)}
+          </details>
+        ) : <Link key={item.id} href={item.href} onClick={() => navigateMobile(item.href)}>{item.label}</Link>)}
+        <Link className="primary mobile-nav-cta" href="/#waitlist" onClick={() => navigateMobile("/#waitlist")}>
+          {german ? "Frühzugang sichern" : "Get early access"} <ArrowRight size={16} aria-hidden="true"/>
+        </Link>
+      </nav>
+      <DropdownNavigation
+        items={items}
+        label={german ? "Hauptnavigation" : "Main navigation"}
+        onNavigate={openAnswerEditor}
+      />
+      <div className="nav-actions">
+        {languageControl}
+        <button className="nav-sign-in text-neutral-700 hover:text-black" type="button" disabled>{german ? "Anmelden" : "Sign in"}</button>
         <Link className="outline nav-demo" href="/demo">{german ? "Demo ansehen" : "Get a demo"}</Link>
         <Link className="primary" href="/#waitlist">{german ? "Frühzugang sichern" : "Get early access"} <ArrowRight size={15} aria-hidden="true"/></Link>
       </div>

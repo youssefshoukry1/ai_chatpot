@@ -142,6 +142,7 @@ export default function InkOrbitHero({
             </div>
             <div className="ih-hero-body">
               {description && <p className="ih-lede">{description}</p>}
+              {copyProof && <div className="ih-copy-proof">{copyProof}</div>}
               <div className="ih-hero-ctas">
                 {primaryCta && (
                   <button type="button" className="ih-btn ih-btn-dark" onClick={onPrimary}>
@@ -168,7 +169,6 @@ export default function InkOrbitHero({
                   </span>
                 )}
               </div>
-              {copyProof && <div className="ih-copy-proof">{copyProof}</div>}
               {proof && (
                 <div className="ih-proof">
                   <span className="ih-proof-faces">

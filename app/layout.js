@@ -22,7 +22,7 @@ export default function Layout({ children }) {
             label="Shopreply"
             meta={`© ${new Date().getFullYear()} Shopreply. All rights reserved.`}
             columns={footerColumns}
-            palette={{ background: "#121212", ink: "#ececec", warm: "#a9a9c2" }}
+            palette={{ background: "#121212", ink: "#ececec", warm: "#ababab" }}
             height="clamp(290px, 30vw, 560px)"
           />
         </LandingLanguageProvider>
