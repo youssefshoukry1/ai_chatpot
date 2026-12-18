@@ -8,7 +8,7 @@
 .section h2 { font: 700 clamp(32px,3.55vw,50px)/1.1 Arial,sans-serif; letter-spacing: -.045em; text-wrap: balance; }
 .section > p { color: #56596a; margin: 15px auto 0; max-width: 660px; text-wrap: balance; }
 .map {
-  position: relative; isolation: isolate; max-width: 1000px; height: clamp(320px,32vw,390px);
+  position: relative; isolation: isolate; width: 100%; height: clamp(320px,32vw,390px);
   margin: 22px auto 12px;
 }
 .map::before {

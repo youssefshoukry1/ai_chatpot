@@ -30,8 +30,8 @@ export default function SecurityPrivacy() {
       Icon: Mail,
       title: german ? "Separate Warteliste" : "Separate waitlist",
       text: german
-        ? "Bei der Anmeldung speichern wir deine E-Mail-Adresse, den Zeitpunkt und gegebenenfalls deine Plattformwahl. Der Chat bleibt getrennt."
-        : "When you join, we save your email, signup time and any platform you select. Your chat stays separate.",
+        ? "Bei der Anmeldung speichern wir deine E-Mail-Adresse, den Zeitpunkt und ggf. Plattform, Tarif und Abrechnungszeitraum. Der Chat bleibt getrennt."
+        : "When you join, we save your email, signup time and any platform, plan or billing period you select. Your chat stays separate.",
     },
   ];
 

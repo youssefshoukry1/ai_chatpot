@@ -6,7 +6,7 @@
   container-type: inline-size;
 }
 .layout {
-  max-width: 1540px;
+  width: 100%;
   margin: auto;
   display: grid;
   grid-template-columns: 37.5% 59%;
@@ -14,8 +14,7 @@
   align-items: start;
   font-size: min(1cqw, 15.4px);
 }
-.copy > span { font-size: 1.1em; text-transform: uppercase; font-weight: 700; }
-.copy h2 { margin: .38em 0; font: 750 4.2em/1.04 Arial,sans-serif; letter-spacing: -.055em; scroll-margin-top: 100px; }
+.copy h2 { margin: 0 0 .38em; font: 750 4.2em/1.04 Arial,sans-serif; letter-spacing: -.055em; scroll-margin-top: 100px; }
 .copy p { margin: 0; font-size: 1.35em; line-height: 1.5; letter-spacing: -.025em; color: #36373a; }
 .steps { list-style: none; padding: 0; margin: 2.4em 0 0; position: relative; }
 .steps::before { content: ""; position: absolute; left: 3.36em; top: 3em; bottom: 3em; width: 1px; background: #ccc; z-index: 1; pointer-events: none; }
@@ -76,7 +75,7 @@
   grid-template-columns: 22% 78%;
   border: 1px solid #bcbec2;
   border-radius: .5em;
-  margin-top: 3.5em;
+  margin-top: 0;
   font-size: .98em;
   line-height: 1.35;
   letter-spacing: -.025em;
@@ -125,10 +124,16 @@
 .row + .row span { border-top: 1px solid #eee; }
 .row small { font-size: .95em; padding: .25em .7em; background: #eee; border-radius: .4em; }
 @container (max-width: 1130px) {
-  .layout { grid-template-columns: 100%; max-width: 760px; font-size: clamp(14px, 2cqw, 16px); }
+  .layout { grid-template-columns: 100%; font-size: clamp(14px, 2cqw, 16px); }
   .copy h2 { font-size: clamp(32px, 7cqw, 56px); }
   .copy p { font-size: 1.13em; }
-  .preview { grid-area: auto; margin-top: 2em; font-size: min(1.65cqw, 12.5px); }
+  .preview {
+    --stacked-preview: 1;
+    grid-area: auto;
+    margin-top: 2em;
+    font-size: 1.65cqw;
+    scroll-margin-block: 100px 20px;
+  }
   .layout > a { margin-top: 1.7em; font-size: 1.1em; }
 }
 @container (max-width: 600px) {

@@ -3,6 +3,8 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, ChevronDown, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ComponentProps } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 
 type DropdownLink = {
@@ -26,6 +28,12 @@ type Props = {
   rtl?: boolean;
   onNavigate?: (href: string) => void;
 };
+
+// Same-page anchors must emit hashchange so the overview can select the linked tab.
+export function MenuLink(props: ComponentProps<"a"> & { href: string }) {
+  const pathname = usePathname();
+  return props.href.startsWith(pathname + "#") ? <a {...props}/> : <Link {...props}/>;
+}
 
 export function DropdownNavigation({ items, label, rtl, onNavigate }: Props) {
   const [open, setOpen] = useState<string | null>(null);
@@ -122,14 +130,14 @@ export function DropdownNavigation({ items, label, rtl, onNavigate }: Props) {
                       <ul>
                         {item.links.map(({ label: linkLabel, description, href, Icon }) => (
                           <li key={href}>
-                            <Link className="dropdown-navigation-link" href={href} onClick={() => {
+                            <MenuLink className="dropdown-navigation-link" href={href} onClick={() => {
                               setOpen(null);
                               setHovered(null);
                               onNavigate?.(href);
                             }}>
                               <span className="dropdown-navigation-icon"><Icon size={18} aria-hidden="true"/></span>
                               <span><strong>{linkLabel}</strong><small>{description}</small></span>
-                            </Link>
+                            </MenuLink>
                           </li>
                         ))}
                       </ul>

@@ -1,31 +1,62 @@
-import { LocalizedText } from "../../landing-language";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import PageIntro from "../../page-intro";
-import ShippingExample from "../shipping-example";
+import SolutionExample from "../shipping-example";
 
 const solutions = {
   shipping: {
     label: "Shipping",
-    title: "Answer shipping questions before checkout",
-    description: "Help shoppers understand delivery estimates, shipping costs, and where your store delivers.",
+    title: "Set delivery expectations before checkout",
+    description: "A shopper wants to know whether a gift will arrive in time. Shopreply can explain your standard delivery window without promising a specific date.",
+    heading: "Shipping times and costs",
+    policy: [
+      ["Delivery estimate", "Say when the clock starts. If packing takes extra time, list it separately from the carrier’s transit time."],
+      ["Free shipping", "List the minimum order value and eligible regions. This example uses free standard shipping over $75."],
+      ["When to involve your team", "If a gift must arrive by Friday, ask your team to check the destination and dispatch cutoff before confirming."]
+    ],
+    facts: [
+      ["Shipping method", "Standard shipping"],
+      ["Delivery time", "3–5 business days"]
+    ],
+    question: "How long does standard shipping take, and when is it free?",
+    reply: "Standard shipping takes 3–5 business days. Shipping is free on orders over $75.",
+    planned: "The demo uses sample rates. Connecting your store’s shipping rules is planned. It cannot quote a live rate for a postcode."
   },
   returns: {
     label: "Returns",
-    title: "Make your return policy easier to follow",
-    description: "Explain return windows and eligibility, and tell shoppers how to start a return or exchange.",
-    question: "My order arrived 12 days ago. Can I return it?",
-    reply: "You’re within the sample store’s 30-day return window. If the item is unused, reply to your order confirmation to request a return.",
-    policy: "Specify the return window, the condition items need to be in, and how shoppers should contact your team.",
+    title: "Help shoppers start a return",
+    description: "A customer bought the wrong size and needs to know whether the item still qualifies. Shopreply explains the deadline, condition requirements and first step.",
+    heading: "Return eligibility",
+    policy: [
+      ["Return window", "Specify whether the window starts at purchase or delivery. The sample store counts 30 days from delivery."],
+      ["Condition and exclusions", "Explain what counts as unused and flag any exclusions, such as personalized items, before giving return instructions."],
+      ["When to involve your team", "Ask your team to review damaged goods or late requests before offering a refund or exchange."]
+    ],
+    facts: [
+      ["Item condition", "Unused"],
+      ["Return window", "30 days from delivery"]
+    ],
+    question: "I picked the wrong size. How do I return an unused jacket?",
+    reply: "You can return unused items within 30 days of delivery. Reply to your order confirmation to get started.",
+    planned: "The demo explains a sample policy. Connecting your own return rules is planned. The demo cannot authorize a return or issue a refund."
   },
   "order-tracking": {
     label: "Order tracking",
-    title: "Help shoppers find their tracking updates",
-    description: "Point customers to their shipping confirmation and explain what to do when a tracking link is missing.",
-    question: "Where can I see the latest update on my order?",
-    reply: "Open the tracking link in your shipping confirmation. If you haven’t received that email, check your spam folder or reply to your order confirmation for help.",
-    policy: "Explain when tracking emails are sent and where shoppers can get help with missing updates.",
-  },
+    title: "Help customers find a missing tracking link",
+    description: "A shopper has an order number but no tracking link. Shopreply explains which email to look for and how to reach your team if it never arrived.",
+    heading: "Tracking instructions",
+    policy: [
+      ["Confirmation emails", "Distinguish the order receipt from the dispatch email. In this example, the tracking link arrives when the parcel ships."],
+      ["Missing link", "Tell shoppers which sender to search for and how to request a new link using their order confirmation."],
+      ["When to involve your team", "If tracking stops updating or a parcel is marked delivered but missing, your team should check the carrier record."]
+    ],
+    facts: [
+      ["Where to look", "Dispatch email"],
+      ["If it’s missing", "Contact the store"]
+    ],
+    question: "I only have my order confirmation. Where is my tracking link?",
+    reply: "Use the tracking link in your shipping confirmation email. If you haven't received it, reply to your order confirmation for help.",
+    planned: "The demo gives tracking instructions. Store connections are planned. It cannot look up a real parcel or check carrier scans."
+  }
 };
 
 async function getSolution(params) {
@@ -45,17 +76,15 @@ export async function generateMetadata({ params }) {
 
 export default async function SolutionPage({ params }) {
   const { topic } = await params;
-  const { label, title, description, question, reply, policy } = await getSolution(params);
+  const solution = await getSolution(params);
+  const { label, title, description, question } = solution;
   return (
     <div className="site-page">
-      <PageIntro label={label} title={title} description={description} actions={[{ label: "Try the live demo", href: "/demo" }, { label: "Edit sample answers", href: "/demo#demo-answers" }]}/>
-      {topic === "shipping" ? <ShippingExample/> : <div className="site-page-grid site-page-grid-two">
-        <article className="site-page-card"><h2><LocalizedText>{"What to include in your policy"}</LocalizedText></h2><p><LocalizedText>{policy}</LocalizedText></p></article>
-        <article className="site-page-card site-page-sample">
-          <h2><LocalizedText>{"Sample conversation"}</LocalizedText></h2><p className="site-page-question"><LocalizedText>{question}</LocalizedText></p><p><LocalizedText>{reply}</LocalizedText></p>
-          <Link href={{ pathname: "/demo", query: { question }, hash: "demo" }}><LocalizedText>{"Try this question"}</LocalizedText></Link>
-        </article>
-      </div>}
+      <PageIntro label={label} title={title} description={description} actions={[
+        { label: "Try the live demo", href: "/demo?question=" + encodeURIComponent(question) + "#demo" },
+        { label: "Get early access", href: "/#waitlist" },
+      ]}/>
+      <SolutionExample topic={topic} solution={solution}/>
     </div>
   );
 }

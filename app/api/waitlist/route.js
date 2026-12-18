@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { validPlanChoice } from "../../pricing-plans";
 import { platformNames } from "../../waitlist-platforms";
 
 export async function POST(request) {
@@ -21,6 +22,11 @@ export async function POST(request) {
     return Response.json({ message: "Choose a supported store platform." }, { status: 400 });
   }
 
+  const { plan, billingPeriod } = payload;
+  if ((plan !== undefined || billingPeriod !== undefined) && !validPlanChoice(plan, billingPeriod)) {
+    return Response.json({ message: "Choose a valid plan and billing period." }, { status: 400 });
+  }
+
   const folder = join(process.cwd(), ".data", "waitlist");
   const key = createHash("sha256").update(email).digest("hex");
   try {
@@ -29,6 +35,17 @@ export async function POST(request) {
   } catch (error) {
     if (error.code !== "EEXIST") {
       return Response.json({ message: "We couldn't save your email. Please try again." }, { status: 500 });
+    }
+  }
+
+  if (plan) {
+    // Keep preferences separate so returning signups can update them without changing joinedAt.
+    const choices = join(process.cwd(), ".data", "waitlist-plans");
+    try {
+      await mkdir(choices, { recursive: true });
+      await writeFile(join(choices, key + ".json"), JSON.stringify({ signupKey: key, plan, billingPeriod }));
+    } catch {
+      return Response.json({ message: "Your email is on the waitlist, but we couldn't save your plan preference. Please try again." }, { status: 500 });
     }
   }
 

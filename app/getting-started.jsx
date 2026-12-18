@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, ChevronRight, CircleHelp, ChartColumn, ExternalLink, House, Layers, MessageSquare, Package, Settings, Store, Tag, Users } from "lucide-react";
 import { useLandingLanguage } from "./landing-language";
 import styles from "./getting-started.module.css";
@@ -34,7 +34,7 @@ const menu = [
   [CircleHelp, "Help", "Hilfe"],
 ];
 
-function Preview({ active, lang }) {
+function Preview({ active, lang, previewRef }) {
   const t = (en, de) => lang ? de : en;
   const page = [1, 3, 2, 0][active];
   const [Icon, en, de] = menu[page];
@@ -52,7 +52,7 @@ function Preview({ active, lang }) {
     [t("Status", "Status"), "Chat", t("Platform", "Plattform")],
   ][active];
   return (
-    <div className={styles.preview} aria-hidden="true">
+    <div ref={previewRef} className={styles.preview} aria-hidden="true">
       <div className={styles.side}>
         <strong><MessageSquare/>Shopreply</strong>
         {menu.map(([Item, label, translation], i) => (
@@ -98,17 +98,27 @@ export default function GettingStarted() {
   const { german } = useLandingLanguage();
   const lang = german ? 1 : 0;
   const [active, setActive] = useState(0);
+  const previewRef = useRef(null);
+
+  function showStep(index) {
+    setActive(index);
+    requestAnimationFrame(() => {
+      const preview = previewRef.current;
+      if (!preview || !getComputedStyle(preview).getPropertyValue("--stacked-preview")) return;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      preview.scrollIntoView({ block: "nearest", behavior: reduced ? "instant" : "smooth" });
+    });
+  }
   return (
     <section className={styles.section} aria-labelledby="getting-started">
       <div className={styles.layout}>
         <div className={styles.copy}>
-          <span>{german ? "Erste Schritte" : "How to get started"}</span>
           <h2 id="getting-started">{german ? "So startest du mit Shopreply" : "How to get started"}</h2>
           <p>{german ? "So ist die Einrichtung geplant. Verbinde deinen Shop, lege deine Regeln fest und prüfe den Chat vor dem Start." : "Preview the planned setup, from connecting your storefront to reviewing the chat before launch."}</p>
           <ol className={styles.steps}>
             {steps.map((step, i) => (
               <li key={step.title[0]}>
-                <button type="button" aria-pressed={i === active} onClick={() => setActive(i)}>
+                <button type="button" aria-pressed={i === active} onClick={() => showStep(i)}>
                   <span>0{i + 1}</span>
                   <span><strong>{step.title[lang]}</strong>{step.copy[lang]}</span>
                 </button>
@@ -116,7 +126,7 @@ export default function GettingStarted() {
             ))}
           </ol>
         </div>
-        <Preview active={active} lang={lang}/>
+        <Preview active={active} lang={lang} previewRef={previewRef}/>
       </div>
     </section>
   );

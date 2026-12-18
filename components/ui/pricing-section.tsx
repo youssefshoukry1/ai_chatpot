@@ -1,5 +1,6 @@
 "use client";
 
+import { pricingPlans } from "../../app/pricing-plans";
 import { LocalizedText, useLandingLanguage } from "../../app/landing-language";
 import Link from "next/link";
 import { animate, LayoutGroup, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
@@ -7,9 +8,28 @@ import { ArrowRight, Building2, Check, Store, Users } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const plans = [
-  { name: "Starter", description: "For shops starting with their most common customer questions.", monthly: 12, yearly: 99, Icon: Store, examples: ["Shipping questions", "Return and exchange policies", "Order tracking guidance"] },
-  { name: "Business", description: "For growing stores with a team handling shopper requests.", monthly: 48, yearly: 399, Icon: Users, featured: true, examples: ["Store policy replies", "Testing common shopper scenarios", "Support handoff workflows"] },
-  { name: "Enterprise", description: "For larger teams evaluating Shopreply across their stores.", monthly: 96, yearly: 899, Icon: Building2, examples: ["Multiple stores", "Platform integration needs", "Team onboarding needs"] },
+  {
+    id: "starter", Icon: Store,
+    description: "For a shop owner setting up self-service answers.",
+    features: ["Store policy replies", "Editable answer templates", "Test questions before launch"],
+  },
+  {
+    id: "business", Icon: Users,
+    description: "For a support team handling exceptions together.",
+    features: ["Starter features", "Conversation history for the team", "Handoff with the shopper’s message"],
+  },
+  {
+    id: "pro", Icon: Building2,
+    description: "For teams managing support across several stores.",
+    features: ["Business features", "Separate policies for each store", "Team onboarding assistance"],
+  },
+] as const;
+
+const questions = [
+  ["How do I get beta access?", "Join the waitlist with your email. Your plan choice records interest and does not guarantee a beta invitation."],
+  ["Will I be charged?", "No. The toggle only compares proposed prices. Yearly savings compare the annual total with 12 monthly payments. Joining does not start a subscription."],
+  ["Are there usage limits?", "Message volumes, team sizes and other usage limits have not been finalized."],
+  ["Which integrations are included?", "Integrations are planned. Availability by plan is still undecided."],
 ];
 
 const digitStrip = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
@@ -72,7 +92,8 @@ function PlanPrice({ amount, maxDigits, yearly, reduceMotion }: { amount: number
 }
 
 export default function PricingSection() {
-  const { t } = useLandingLanguage();
+  const { t, german } = useLandingLanguage();
+  const percent = new Intl.NumberFormat(german ? "de-DE" : "en-US", { style: "percent", maximumFractionDigits: 2 });
   const [yearly, setYearly] = useState(false);
   const reduceMotion = useReducedMotion();
 
@@ -81,7 +102,7 @@ export default function PricingSection() {
       <header className="pricing-preview-heading">
         <p className="site-page-label"><LocalizedText>{"Pricing preview"}</LocalizedText></p>
         <h1 id="pricing-heading"><LocalizedText>{"Find the right plan for"}</LocalizedText> <span><LocalizedText>{"your store"}</LocalizedText></span></h1>
-        <p><LocalizedText>{"These are sample plans and prices. Final pricing and features will be announced when early access opens."}</LocalizedText></p>
+        <p><LocalizedText>{"Prices and features are preliminary and may change. Joining the waitlist is free."}</LocalizedText></p>
       </header>
       <LayoutGroup>
         <div className="pricing-preview-switch" role="group" aria-label={t("Billing period")}>
@@ -96,24 +117,49 @@ export default function PricingSection() {
         </div>
       </LayoutGroup>
       <div className="pricing-preview-grid">
-        {plans.map(({ name, description, monthly, yearly: annual, Icon, featured, examples }, index) => (
-          <article className="pricing-preview-card" data-featured={featured || undefined} key={name} style={{ animationDelay: `${(index + 4) * 400}ms` }}>
-            <div className="pricing-preview-card-top">
-              <Icon size={20} aria-hidden="true"/>
-              {featured && <span><LocalizedText>{"For growing stores"}</LocalizedText></span>}
-            </div>
-            <h2>{name}</h2>
-            <p className="pricing-preview-plan-description"><LocalizedText>{description}</LocalizedText></p>
-            <PlanPrice amount={yearly ? annual : monthly} maxDigits={String(Math.max(monthly, annual)).length} yearly={yearly} reduceMotion={reduceMotion}/>
-            <Link href="/#waitlist" className="pricing-preview-action"><LocalizedText>{"Join the waitlist"}</LocalizedText> <ArrowRight size={16} aria-hidden="true"/></Link>
-            <h3>{t(name === "Enterprise" ? "Topics to discuss" : "Example use cases")}</h3>
-            <ul>
-              {examples.map(example => <li key={example}><Check size={16} aria-hidden="true"/><LocalizedText>{example}</LocalizedText></li>)}
-            </ul>
-          </article>
-        ))}
+        {plans.map(({ id, Icon, description, features }) => {
+          const { name, monthly, yearly: annual } = pricingPlans[id];
+          const period = yearly ? "yearly" : "monthly";
+          const savings = percent.format(1 - annual / (12 * monthly));
+          return (
+            <article className="pricing-preview-card" data-featured={id === "business" || undefined} key={id}>
+              <div className="pricing-preview-card-top">
+                <Icon size={20} aria-hidden="true"/>
+                {id === "business" && <span><LocalizedText>{"For growing stores"}</LocalizedText></span>}
+              </div>
+              <h2>{name}</h2>
+              <p className="pricing-preview-plan-description"><LocalizedText>{description}</LocalizedText></p>
+              <PlanPrice amount={yearly ? annual : monthly} maxDigits={String(Math.max(monthly, annual)).length} yearly={yearly} reduceMotion={reduceMotion}/>
+              <p className="pricing-preview-savings">{german ? `Jährlich ${savings} sparen` : `Save ${savings} yearly`}</p>
+              <Link href={`/?plan=${id}&billingPeriod=${period}#waitlist`} className="pricing-preview-action"
+                aria-label={`${t("Join the waitlist")} — ${name}, ${t(yearly ? "Yearly" : "Monthly")}`}>
+                {t("Join the waitlist")} <ArrowRight size={16} aria-hidden="true"/>
+              </Link>
+              <h3>{t("Proposed features")}</h3>
+              <ul>
+                {features.map(feature => <li key={feature}><Check size={16} aria-hidden="true"/>{t(feature)}</li>)}
+              </ul>
+            </article>
+          );
+        })}
       </div>
       <Link href="/demo" className="pricing-preview-demo"><LocalizedText>{"Try the live demo"}</LocalizedText> <ArrowRight size={16} aria-hidden="true"/></Link>
+      <div className="pricing-faq">
+        <h2>{t("Pricing FAQ")}</h2>
+        {questions.map(([question, answer]) => (
+          <details key={question} name="pricing-faq" onToggle={({ currentTarget }) => {
+            if (currentTarget.open && !reduceMotion) {
+              currentTarget.querySelector("p")?.animate(
+                [{ opacity: 0 }, { opacity: 1 }],
+                { duration: 250, easing: "ease-out" }
+              );
+            }
+          }}>
+            <summary>{t(question)}</summary>
+            <p>{t(answer)}</p>
+          </details>
+        ))}
+      </div>
     </section>
   );
 }

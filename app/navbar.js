@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowRight, BookOpen, ChevronDown, Globe, Mail, Menu, MessageSquare, PackageSearch, RotateCcw, SlidersHorizontal, Truck, X } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, Globe, Headphones, Mail, Menu, MessageSquare, PackageSearch, RotateCcw, ShieldCheck, SlidersHorizontal, Truck, X } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { DropdownNavigation } from "../components/ui/dropdown-navigation";
+import { DropdownNavigation, MenuLink } from "../components/ui/dropdown-navigation";
 import { useLandingLanguage } from "./landing-language";
 
 export function Brand() {
@@ -19,9 +19,10 @@ const navigation = [
   {
     title: "Product", german: "Produkt",
     items: [
-      { label: "Product overview", de: "Produktübersicht", hint: "See what Shopreply handles", deHint: "Den Funktionsumfang von Shopreply ansehen", href: "/#overview", Icon: BookOpen },
-      { label: "Interactive demo", de: "Interaktive Demo", hint: "Ask a question as a shopper", deHint: "Eine Kundenfrage ausprobieren", href: "/#demo", Icon: MessageSquare },
-      { label: "Customize answers", de: "Antworten anpassen", hint: "Try your own store policies", deHint: "Eigene Shop-Richtlinien testen", href: "/demo#demo-answers", Icon: SlidersHorizontal },
+      { label: "Product Overview", de: "Produktübersicht", hint: "Explore the support preview", deHint: "Support-Vorschau entdecken", href: "/#overview", Icon: BookOpen },
+      { label: "Integrations", de: "Integrationen", hint: "See planned connections", deHint: "Geplante Anbindungen ansehen", href: "/#integrations", Icon: Mail },
+      { label: "Knowledge Base", de: "Wissensdatenbank", hint: "Preview store policies and replies", deHint: "Shop-Regeln und Antworten ansehen", href: "/#returns", Icon: SlidersHorizontal },
+      { label: "Human Handoff", de: "Teamübergabe", hint: "Preview cases for your team", deHint: "Beispielfälle für dein Team ansehen", href: "/#handoff", Icon: Headphones },
     ],
   },
   {
@@ -35,15 +36,15 @@ const navigation = [
   {
     title: "Resources", german: "Ressourcen",
     items: [
-      { label: "How it works", de: "So funktioniert es", hint: "Preview the four setup steps", deHint: "Die vier Schritte zur Einrichtung ansehen", href: "/#getting-started", Icon: BookOpen },
+      { label: "Getting Started", de: "Erste Schritte", hint: "Preview the four setup steps", deHint: "Die vier Schritte zur Einrichtung ansehen", href: "/#getting-started", Icon: BookOpen },
       { label: "FAQ", de: "Häufige Fragen", hint: "Answers about the demo and integrations", deHint: "Antworten zur Demo und zu Integrationen", href: "/#faq", Icon: MessageSquare },
-      { label: "Integrations", de: "Integrationen", hint: "Explore planned connections", deHint: "Geplante Anbindungen ansehen", href: "/#integrations", Icon: Mail },
+      { label: "Security & Privacy", de: "Sicherheit & Datenschutz", hint: "How demo and waitlist data are handled", deHint: "Daten in Demo und Warteliste", href: "/#security-privacy", Icon: ShieldCheck },
     ],
   },
 ];
 
 const featured = {
-  Product: { label: "Try a shopper conversation", de: "Eine Kundenanfrage testen", hint: "See how Shopreply answers using store policies.", deHint: "So antwortet Shopreply anhand deiner Shop-Richtlinien.", href: "/#demo", Icon: MessageSquare },
+  Product: { label: "Live Demo", de: "Live-Demo", hint: "Ask questions and customize sample answers.", deHint: "Stelle Fragen und passe Beispielantworten an.", href: "/demo", Icon: MessageSquare },
   Solutions: { label: "Test a store policy", de: "Eine Shop-Richtlinie testen", hint: "Edit a sample answer and see the reply change.", deHint: "Eine Beispielantwort ändern und das Ergebnis sehen.", href: "/demo#demo-answers", Icon: SlidersHorizontal },
   Resources: { label: "Join the waitlist", de: "Auf die Warteliste", hint: "Get notified when early access opens.", deHint: "Lass dich benachrichtigen, sobald der Frühzugang startet.", href: "/#waitlist", Icon: Mail },
 };
@@ -74,7 +75,7 @@ export function Navbar() {
     featured: localizeLink(featured[title], german),
   }));
   items.push(
-    { id: "customers", label: german ? "Kunden" : "Customers", href: "/customers" },
+    { id: "customers", label: german ? "Anwendungsfälle" : "Use Cases", href: "/customers" },
     { id: "pricing", label: german ? "Preise" : "Pricing", href: "/pricing" },
   );
   const languageControl = (
@@ -103,7 +104,7 @@ export function Navbar() {
         {items.map(item => item.links ? (
           <details key={item.id} name="mobile-navigation">
             <summary>{item.label}<ChevronDown size={16} aria-hidden="true"/></summary>
-            {item.links.map(link => <Link key={link.href} href={link.href} onClick={() => navigateMobile(link.href)}><link.Icon size={16} aria-hidden="true"/>{link.label}</Link>)}
+            {(item.id === "product" ? [...item.links, item.featured] : item.links).map(link => <MenuLink key={link.href} href={link.href} onClick={() => navigateMobile(link.href)}><link.Icon size={16} aria-hidden="true"/>{link.label}</MenuLink>)}
           </details>
         ) : <Link key={item.id} href={item.href} onClick={() => navigateMobile(item.href)}>{item.label}</Link>)}
         <Link className="primary mobile-nav-cta" href="/#waitlist" onClick={() => navigateMobile("/#waitlist")}>

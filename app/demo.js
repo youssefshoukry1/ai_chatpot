@@ -2,6 +2,7 @@
 
 import { LocalizedText, useLandingLanguage } from "./landing-language";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { pricingPlans } from "./pricing-plans";
 import { platformNames } from "./waitlist-platforms";
 import { damagedOrderReply, shippingReply } from "./support-replies";
 import { ArrowRight, Check, Ellipsis, Mail, MapPin, MessageSquare, RotateCcw, Send, Sparkles } from "lucide-react";
@@ -14,7 +15,7 @@ const topics = [
 
 const initialConversation = [{ input: topics[0].question, answer: [topics[0].answer], policy: true, time: "10:24 AM" }];
 
-export function Waitlist({ platform = null, onClearPlatform = undefined, inline = false }) {
+export function Waitlist({ platform = null, onClearPlatform = undefined, inline = false, choice = null, onClearChoice = undefined }) {
   const emailId = useId();
   const { german, t } = useLandingLanguage();
   const [status, setStatus] = useState("");
@@ -30,7 +31,7 @@ export function Waitlist({ platform = null, onClearPlatform = undefined, inline 
       const response = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: new FormData(form).get("email"), ...(platform ? { platform } : {}) }),
+        body: JSON.stringify({ email: new FormData(form).get("email"), ...(platform ? { platform } : {}), ...choice }),
       });
       const result = await response.json();
       setStatus(result.message);
@@ -48,6 +49,15 @@ export function Waitlist({ platform = null, onClearPlatform = undefined, inline 
 
   const form = (
     <form className="signup-form" onSubmit={submit}>
+      {choice && (
+        <div className="signup-platform">
+          <span className="signup-platform-badge" role="status">
+            <Check size={14} aria-hidden="true"/>
+            {german ? "Tarifwunsch" : "Plan preference"} · {pricingPlans[choice.plan].name} · {t(choice.billingPeriod === "yearly" ? "Yearly" : "Monthly")}
+          </span>
+          {!joined && <button type="button" disabled={sending} onClick={onClearChoice}>{t("Remove")}</button>}
+        </div>
+      )}
       {platform && (
         <div className="signup-platform" key={platform}>
           <span className="signup-platform-badge" role="status">
