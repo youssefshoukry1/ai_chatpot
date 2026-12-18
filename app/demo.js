@@ -77,7 +77,13 @@ export function Waitlist({ platform = null, onClearPlatform = undefined, inline 
       <div className="signup-status" data-joined={joined} role="status">{german && status.startsWith("You're on the waitlist. Your interest in ")
         ? `Du stehst auf der Warteliste. Dein Interesse an ${status.slice("You're on the waitlist. Your interest in ".length, -" was recorded.".length)} wurde gespeichert.`
         : t(status)}</div>
-      {!status && <p className="signup-note"><LocalizedText>{"No credit card required."}</LocalizedText></p>}
+      {(!status || inline) && <p className="signup-note">
+        {!status && <LocalizedText>{"No credit card required."}</LocalizedText>}
+        {inline && <>
+          {!status && (german ? " Oder " : " Or ")}
+          <a className="hero-demo-link" href="#demo">{german ? "Live-Demo ausprobieren" : "Try the live demo"} &rarr;</a>
+        </>}
+      </p>}
     </form>
   );
 
@@ -87,8 +93,8 @@ export function Waitlist({ platform = null, onClearPlatform = undefined, inline 
     <section id="waitlist" className="signup-section" aria-labelledby="waitlist-heading">
       <div className="signup-panel">
         <p className="signup-kicker"><Sparkles size={13} aria-hidden="true"/> <LocalizedText>{"Early Access Beta"}</LocalizedText></p>
-        <h2 id="waitlist-heading"><LocalizedText>{"Give your shoppers faster answers."}</LocalizedText></h2>
-        <p className="signup-lede"><LocalizedText>{"Join the Shopreply beta and be among the first to try support that uses your store’s own policies."}</LocalizedText></p>
+        <h2 id="waitlist-heading"><LocalizedText>{"Get early access to Shopreply"}</LocalizedText></h2>
+        <p className="signup-lede"><LocalizedText>{"Join the waitlist for a beta invitation."}</LocalizedText></p>
         {form}
       </div>
     </section>

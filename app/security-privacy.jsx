@@ -4,11 +4,10 @@ import { useRef, useState } from "react";
 import { useInView } from "framer-motion";
 import { BookOpen, Check, Mail, MessageSquare, Monitor, RefreshCw, RotateCcw, ShieldCheck, UserRound } from "lucide-react";
 import { useLandingLanguage } from "./landing-language";
-import { shippingReply } from "./support-replies";
 import styles from "./security-privacy.module.css";
 
 export default function SecurityPrivacy() {
-  const { german, t } = useLandingLanguage();
+  const { german } = useLandingLanguage();
   const panel = useRef(null);
   const entered = useInView(panel, { once: true, amount: 0.35 });
   const [replay, setReplay] = useState(0);
@@ -61,22 +60,22 @@ export default function SecurityPrivacy() {
           </div>
           <div key={replay} className={styles.flow} data-play={entered || replay > 0}>
             <div className={styles.question}>
-              <UserRound size={16} aria-hidden="true"/>{t("How long does shipping take?")}
+              <UserRound size={16} aria-hidden="true"/>{german ? "Eine Nachricht eingeben" : "Enter a demo message"}
             </div>
             <div className={styles.wire} aria-hidden="true"/>
             <div className={styles.match}>
               <MessageSquare size={20} aria-hidden="true"/>
               <strong>Shopreply</strong>
-              <span>{german ? "Thema" : "Topic"} · {t("Shipping")}</span>
+              <span>{german ? "Lokale Verarbeitung" : "Processed in this browser"}</span>
             </div>
             <div className={styles.wire} aria-hidden="true"/>
             <div className={styles.policy}>
-              <BookOpen size={17} aria-hidden="true"/>{german ? "Versandrichtlinie" : "Shipping policy"}<Check size={15} aria-hidden="true"/>
+              <BookOpen size={17} aria-hidden="true"/>{german ? "Lokale Beispielantwort" : "Local sample answer"}<Check size={15} aria-hidden="true"/>
             </div>
             <div className={styles.wire} aria-hidden="true"/>
             <div className={styles.reply}>
-              <strong>{german ? "Beispielantwort" : "Sample reply"}</strong>
-              <p>{t(shippingReply)}</p>
+              <strong>{german ? "Beim Neuladen" : "On refresh"}</strong>
+              <p>{german ? "Der Chat wird geleert. Ein Eintrag auf der Warteliste bleibt bestehen." : "The chat clears. Your waitlist signup stays on file."}</p>
             </div>
           </div>
         </div>

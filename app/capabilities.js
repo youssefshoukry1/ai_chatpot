@@ -2,8 +2,7 @@
 
 import { LocalizedText } from "./landing-language";
 import { ArrowRight, Check, ChevronRight, LockKeyhole, MessageSquare } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { useInView } from "framer-motion";
+import { useEffect, useState } from "react";
 
 const topics = [
   {
@@ -54,9 +53,9 @@ const topics = [
 ];
 
 
-function TicketPreview({ topic, selected, animate }) {
+function TicketPreview({ topic, selected }) {
   return (
-    <div className="cap-ticket" aria-hidden={!selected} inert={!selected} data-animate={selected && animate}>
+    <div className="cap-ticket" aria-hidden={!selected} inert={!selected}>
       <div className="cap-browser">
         <span className="cap-window-dots" aria-hidden="true"><i/><i/><i/></span>
         <span className="cap-address"><LockKeyhole size={10} aria-hidden="true"/> <LocalizedText>{"shopreply.app / inbox / ticket #"}</LocalizedText>{topic.ticket}</span>
@@ -92,96 +91,26 @@ function TicketPreview({ topic, selected, animate }) {
 
 export default function Capabilities() {
   const [activeId, setActiveId] = useState(topics[0].id);
-  const [animate, setAnimate] = useState(false);
-  const trackRef = useRef(null);
-  const stageRef = useRef(null);
-
-  const entered = useInView(stageRef, { once: true, margin: "0px 0px -12% 0px" });
-  const navigate = useRef(null);
+  const [fadePreview, setFadePreview] = useState(false);
 
   useEffect(() => {
-    const track = trackRef.current;
-    const stage = stageRef.current;
-    const motion = window.matchMedia("(min-width: 761px) and (prefers-reduced-motion: no-preference)");
-    let frame = 0;
-    let previousStep;
-    let top = 0;
-    let distance = 0;
-
-    function syncScroll() {
-      frame = 0;
-      if (!distance) return;
-      const offset = top - track.getBoundingClientRect().top;
-      const position = Math.max(0, Math.min(1, offset / distance)) * topics.length;
-      const step = Math.min(topics.length - 1, Math.floor(position));
-      stage.style.setProperty("--cap-progress", String(position - step));
-      if (step === previousStep) return;
-      previousStep = step;
-      setAnimate(true);
-      setActiveId(topics[step].id);
-    }
-
-    function onScroll() {
-      if (!frame) frame = requestAnimationFrame(syncScroll);
-    }
-
-    function measure() {
-      // On short screens let the heading scroll away, keeping the ticket in view.
-      const available = window.innerHeight - 16;
-      const grid = stage.querySelector(".capabilities-grid");
-      const pinned = motion.matches && grid.offsetHeight + 76 <= available;
-      top = Math.min(76, available - stage.offsetHeight);
-      stage.style.setProperty("--cap-top", top + "px");
-      track.dataset.pinned = String(pinned);
-      distance = pinned ? track.offsetHeight - stage.offsetHeight : 0;
-      if (!pinned) previousStep = undefined;
-      onScroll();
-    }
-
-    function selectTopic(index, fromHash = false) {
-      setAnimate(true);
-      setActiveId(topics[index].id);
-      if (!distance) return;
-      const offset = top - track.getBoundingClientRect().top;
-      const target = distance * (index + 0.5) / topics.length;
-      const inStage = offset >= 0 && offset <= distance;
-      window.scrollTo({
-        top: window.scrollY + target - offset,
-        behavior: inStage && !fromHash ? "instant" : "smooth",
-      });
-    }
-
     function syncTopic() {
-      const index = topics.findIndex(topic => topic.id === window.location.hash.slice(1));
-      if (index >= 0) selectTopic(index, true);
+      const id = window.location.hash.slice(1);
+      setFadePreview(false);
+      if (topics.some(topic => topic.id === id)) setActiveId(id);
     }
-
-    navigate.current = selectTopic;
-    measure();
     syncTopic();
-    const observer = new ResizeObserver(measure);
-    observer.observe(stage);
-    motion.addEventListener("change", measure);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", measure);
     window.addEventListener("hashchange", syncTopic);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      motion.removeEventListener("change", measure);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", measure);
-      window.removeEventListener("hashchange", syncTopic);
-    };
+    return () => window.removeEventListener("hashchange", syncTopic);
   }, []);
 
   return (
     <section className="capabilities" id="policies" aria-labelledby="capabilities-heading">
-      <div className="capabilities-track" ref={trackRef}>
-        <div className="capabilities-wrap" ref={stageRef} data-entered={entered}>
+      <div className="capabilities-track">
+        <div className="capabilities-wrap">
           <p className="cap-kicker"><LocalizedText>{"Platform capabilities"}</LocalizedText></p>
           <h2 id="capabilities-heading"><LocalizedText>{"One platform for every customer request"}</LocalizedText> <span><LocalizedText>{"From shipping and returns to order tracking."}</LocalizedText></span></h2>
-          <div className="capabilities-grid">
+          <div className="capabilities-grid" data-fade-preview={fadePreview}>
             <div className="cap-topics" role="group" aria-label="Support topics">
               {topics.map((topic, index) => {
                 const selected = topic.id === activeId;
@@ -190,7 +119,9 @@ export default function Capabilities() {
                 return (
                   <div key={topic.id}>
                   <button id={topic.id} type="button" className="cap-topic" aria-pressed={selected} aria-controls="cap-ticket-preview cap-mobile-preview" onClick={() => {
-                    navigate.current(index);
+                    if (selected) return;
+                    setFadePreview(true);
+                    setActiveId(topic.id);
                     window.history.replaceState(window.history.state, "", "#" + topic.id);
                   }}>
                     {selected && <span className="cap-topic-indicator" aria-hidden="true"/>}
@@ -201,7 +132,7 @@ export default function Capabilities() {
                   </button>
                   {selected && (
                     <div className="cap-mobile-preview" id="cap-mobile-preview" aria-live="polite">
-                      <TicketPreview key={topic.id} topic={topic} selected animate={entered && animate}/>
+                      <TicketPreview key={topic.id} topic={topic} selected/>
                     </div>
                   )}
                   </div>
@@ -210,7 +141,7 @@ export default function Capabilities() {
             </div>
             <div id="cap-ticket-preview" className="cap-previews" aria-live="polite">
               {topics.map(topic => (
-                <TicketPreview key={topic.id} topic={topic} selected={topic.id === activeId} animate={entered && animate}/>
+                <TicketPreview key={topic.id} topic={topic} selected={topic.id === activeId}/>
               ))}
             </div>
           </div>

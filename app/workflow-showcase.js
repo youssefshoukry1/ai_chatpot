@@ -60,7 +60,7 @@ export default function WorkflowShowcase() {
       <div className="wrap">
         <header className="workflow-heading">
           <h2 id="policy-example-heading"><LocalizedText>{"Try it with your store policies"}</LocalizedText></h2>
-          <p><LocalizedText>{"Change the sample shipping answer, then ask the same question to see how the reply changes."}</LocalizedText></p>
+          <p><LocalizedText>{"Ask a question or edit a sample answer."}</LocalizedText></p>
         </header>
         <Demo Workflow={Workflow}/>
       </div>

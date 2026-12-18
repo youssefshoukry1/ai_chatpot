@@ -1,17 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, Bot, Check, ChevronRight, Headphones, Inbox, MessageSquare, Package, RotateCcw, Sparkles, Truck } from "lucide-react";
 import { useLandingLanguage } from "./landing-language";
 import styles from "./dashboard-preview.module.css";
 
+const anchors = ["shipping", "returns", "order-tracking", "handoff"];
 const sections = [
   { icon: Bot, label: ["Store assistant", "Shop-Assistent"], title: ["How replies work", "So entstehen Antworten"],
     rows: [["Read the question", "Frage verstehen"], ["Find the policy", "Richtlinie finden"], ["Reply to the shopper", "Kunden antworten"]],
-    details: [["Delivery time", "Lieferzeit"], ["Shipping policy", "Versandrichtlinie"], ["3–5 business days", "3–5 Werktage"]],
+    details: [["Order value", "Bestellwert"], ["Shipping policy", "Versandrichtlinie"], ["Free shipping", "Kostenlos"]],
     source: ["Shipping policy · Delivery times and rates", "Versandrichtlinie · Lieferzeiten und Kosten"],
-    question: ["When will my order arrive?", "Wann kommt meine Bestellung an?"],
-    answer: ["Standard shipping takes 3–5 business days. Shipping is free on orders over $75.", "Der Standardversand dauert 3–5 Werktage. Ab einem Bestellwert von über 75 US-Dollar ist der Versand kostenlos."],
+    question: ["Is shipping free on an $80 order?", "Ist der Versand bei einem Bestellwert von 80 $ kostenlos?"],
+    answer: ["Yes. Your order qualifies for free standard shipping because it’s over $75.", "Ja. Ab einem Bestellwert von über 75 $ ist der Standardversand kostenlos."],
     caption: ["Follow a shopper’s question from the first message to a reply based on your shipping policy.", "Sieh, wie aus einer Kundenfrage eine Antwort auf Basis deiner Versandrichtlinie entsteht."] },
   { icon: BookOpen, label: ["Knowledge base", "Wissensdatenbank"], title: ["Store policies", "Shop-Richtlinien"],
     rows: [["Returns & exchanges", "Rückgabe und Umtausch"], ["Shipping rates", "Versandkosten"], ["Order tracking", "Sendungsverfolgung"]],
@@ -33,26 +34,38 @@ const sections = [
     source: ["Damaged items · Contact email support", "Beschädigte Artikel · E-Mail-Support kontaktieren"],
     question: ["My order arrived damaged.", "Meine Bestellung kam beschädigt an."],
     answer: ["I’m sorry about that. Please reply to your order confirmation email so our team can help.", "Das tut mir leid. Bitte antworte auf deine Bestellbestätigung, damit unser Team dir helfen kann."],
-    caption: ["See how shoppers are directed to your team when a delivery needs personal attention.", "Sieh, wie Kunden bei Lieferproblemen an dein Team verwiesen werden."] },
+    caption: ["For exceptions like damaged items, your team needs the order number, the shopper’s message and the reason for review.", "Bei Sonderfällen wie beschädigter Ware braucht dein Team die Bestellnummer, die Kundennachricht und den Grund für die Prüfung."] },
 ];
 
 export default function DashboardPreview() {
   const { german } = useLandingLanguage();
   const [selected, select] = useState(0);
+  useEffect(() => {
+    function selectFromHash() {
+      const index = anchors.indexOf(window.location.hash.slice(1));
+      if (index >= 0) select(index);
+    }
+    selectFromHash();
+    window.addEventListener("hashchange", selectFromHash);
+    return () => window.removeEventListener("hashchange", selectFromHash);
+  }, []);
   const view = sections[selected];
   const local = pair => pair[german ? 1 : 0];
   const icons = selected === 0 ? [MessageSquare, BookOpen, Sparkles] : [Package, RotateCcw, Truck];
 
   function controls(sidebar) {
     return sections.map(({ icon: Icon, label }, index) => (
-      <button key={label[0]} type="button" aria-pressed={selected === index} onClick={() => select(index)}>
+      <button id={sidebar ? undefined : anchors[index]} key={label[0]} type="button" aria-pressed={selected === index} onClick={() => {
+        select(index);
+        if (anchors.includes(window.location.hash.slice(1))) window.history.replaceState(window.history.state, "", "#" + anchors[index]);
+      }}>
         {sidebar && <Icon size={17} aria-hidden="true"/>}{local(label)}
       </button>
     ));
   }
 
   return (
-    <section className={styles.preview} aria-labelledby="dashboard-title">
+    <section id="overview" className={styles.preview} aria-labelledby="dashboard-title">
       <h2 id="dashboard-title">{german ? "Dein Kundenservice an einem Ort." : "Your store’s support in one place."}</h2>
       <p>{german ? "Entdecke, wie Shopreply Fragen, Shop-Richtlinien und dein Team verbindet." : "Explore how Shopreply connects shopper questions, store policies and your team."}</p>
       <div className={styles.tabs}>{controls(false)}</div>
@@ -66,7 +79,6 @@ export default function DashboardPreview() {
             <div className={styles.bar}>
               <b>{german ? "Beispielshop" : "Sample store"}</b>
               <span>{german ? "Vorschau" : "Preview"}</span>
-              <a href="#demo">{german ? "Demo testen" : "Try demo"}<ArrowRight size={14} aria-hidden="true"/></a>
             </div>
             <div key={selected} className={styles.content}>
               <h3>{local(view.title)}</h3>

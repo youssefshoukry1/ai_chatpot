@@ -14,7 +14,7 @@ const connections = [
   ["zendesk", "#03363d", "M180 325H320C442 325 358 195 500 195", "Pass a conversation to your team as a Zendesk ticket.", "Übergib eine Unterhaltung als Zendesk-Ticket an dein Team."],
   ["whatsapp", "#1ebd59", "M820 65H680C558 65 642 195 500 195", "Answer shopper questions in WhatsApp using your store policies.", "Beantworte Kundenfragen auf WhatsApp anhand deiner Shop-Richtlinien."],
   ["gmail", "#ea4335", "M880 195H500", "Send support requests and conversation details to your Gmail inbox.", "Leite Anfragen und Gesprächsdetails an dein Gmail-Postfach weiter."],
-  ["instagram", "linear-gradient(35deg,#f9ae38,#e1306c,#833ab4)", "M820 325H680C558 325 642 195 500 195", "Reply to Instagram messages about shipping, returns and tracking.", "Beantworte Instagram-Nachrichten zu Versand, Retouren und Sendungsverfolgung."],
+  ["instagram", "linear-gradient(35deg,#f9ae38,#e1306c,#833ab4)", "M820 325H680C558 325 642 195 500 195", "Respond to shopper questions in Instagram messages.", "Beantworte Kundenfragen auf Instagram."],
 ];
 
 export default function IntegrationMap({ onRegister }) {
@@ -66,8 +66,8 @@ export default function IntegrationMap({ onRegister }) {
       </div>
       <nav className={styles.links} aria-label={german ? "Demo erkunden" : "Explore the demo"}>
         <a href="#demo-answers" onClick={() => document.getElementById("demo-answers")?.setAttribute("open", "")}><BookOpen size={16} aria-hidden="true"/>{t("Store policies")}</a>
-        <a href="#handoff-example"><MessagesSquare size={16} aria-hidden="true"/>{t("Human handoff")}</a>
-        <a href="#demo">{t("See how Shopreply works")}<ArrowRight size={16} aria-hidden="true"/></a>
+        <a href="#handoff"><MessagesSquare size={16} aria-hidden="true"/>{t("Human handoff")}</a>
+        <a href="#getting-started">{german ? "Einrichtung ansehen" : "View setup steps"}<ArrowRight size={16} aria-hidden="true"/></a>
       </nav>
     </section>
   );

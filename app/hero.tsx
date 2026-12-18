@@ -1,45 +1,64 @@
 "use client";
 
-import { PackageSearch, RotateCcw, Truck } from "lucide-react";
-import InkOrbitHero from "../components/ui/ink-orbit-hero";
+import { BookOpen, CircleCheck, MessageSquare } from "lucide-react";
 import { Waitlist } from "./demo";
 import { useLandingLanguage } from "./landing-language";
 
 const topics = [
-  { href: "#shipping", label: "Shipping", de: "Versand", Icon: Truck },
-  { href: "#returns", label: "Returns", de: "Retouren", Icon: RotateCcw },
-  { href: "#order-tracking", label: "Order tracking", de: "Sendungsverfolgung", Icon: PackageSearch },
+  { href: "#shipping", label: "Shipping", de: "Versand" },
+  { href: "#returns", label: "Returns", de: "Retouren" },
+  { href: "#order-tracking", label: "Order tracking", de: "Sendungsverfolgung" },
 ];
 
+function AssistantPreview({ german }: { german: boolean }) {
+  return (
+    <figure className="hero-conversation">
+      <figcaption>
+        <MessageSquare size={20} strokeWidth={2.5} aria-hidden="true"/>
+        Shopreply
+        <span>{german ? "Beispielchat" : "Sample chat"}</span>
+      </figcaption>
+      <div className="hero-messages">
+        <div className="hero-question">
+          <small>{german ? "Kundin" : "Shopper"} · 10:24</small>
+          <p>{german ? "Kann ich ein ungetragenes Shirt nach zwei Wochen noch zurückgeben?" : "My shirt arrived two weeks ago. Can I still return it if I haven’t worn it?"}</p>
+        </div>
+        <div className="hero-response">
+          <small>Shopreply · 10:24</small>
+          <p>{german ? "Ja, du hast ab Lieferung 30 Tage Zeit. Antworte einfach auf deine Bestellbestätigung, um die Rückgabe zu starten." : "Yes, you have 30 days from delivery. Just reply to your order confirmation email to start the return."}</p>
+          <div className="hero-policy">
+            <BookOpen size={16} aria-hidden="true"/>
+            <span>{german ? "Quelle" : "Source"}</span>
+            {german ? "Rückgaberichtlinie" : "Returns policy"}
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
 export default function Hero() {
-  const { german, t } = useLandingLanguage();
+  const { german } = useLandingLanguage();
   return (
     <div className="shopreply-hero" lang={german ? "de" : "en"}>
-      <InkOrbitHero
-        theme="dark"
-        className="shopreply-open-hero"
-        titleTop={german ? "Kundenservice" : "Customer support"}
-        titleAccent={[german ? "für deinen Onlineshop." : "for your online store."]}
-        description={german ? "Shopreply beantwortet Fragen zu Lieferzeiten, Retouren und Sendungsverfolgung anhand deiner Shop-Richtlinien. Passe in der Live-Demo eine Beispielantwort an und stelle dieselbe Frage erneut, um die Änderung zu testen." : "Shopreply answers questions about delivery times, returns, and order tracking based on your store policies. In the live demo, you can edit a sample answer and ask the same question again to see how the reply changes."}
-        primaryCta=""
-        secondaryCta=""
-        proof={null}
-        copyProof={
-          <>
-          <nav className="hero-topic-links" aria-label={german ? "Support-Themen" : "Support topics"}>
-            {topics.map(({ href, label, de, Icon }) => (
-              <a key={href} href={href}><Icon size={16} aria-hidden="true"/>{german ? de : label}</a>
-            ))}
-          </nav>
-          <Waitlist inline/>
-          <a className="hero-demo-link" href="#demo">{german ? "Live-Demo ausprobieren" : "Try the live demo"}</a>
-          </>
-        }
-        sculptureLabel=""
-        sculptureHint={t("Drag to rotate · Click to reforge")}
-        sculptureSeed={97}
-      />
-      <div className="hero-mist" aria-hidden="true"/>
+      <section className="shopreply-open-hero ih-root" aria-labelledby="hero-title">
+        <div className="ih-shell hero-layout">
+          <div className="ih-hero-copy">
+            <h1 className="ih-h1" id="hero-title">
+              {german ? "Kundenservice" : "Customer support"}{" "}
+              <span className="ih-h1-acc">{german ? "für deinen Onlineshop." : "for your online store."}</span>
+            </h1>
+            <p className="ih-lede">{german ? "Shopreply beantwortet häufige Kundenfragen anhand deiner Shop-Richtlinien und verweist bei Sonderfällen auf dein Team." : "Shopreply answers routine questions using your store policies and directs shoppers to your team for exceptions."}</p>
+            <nav className="hero-topic-links" aria-label={german ? "Support-Themen" : "Support topics"}>
+              {topics.map(({ href, label, de }) => (
+                <a key={href} href={href}><CircleCheck size={18} aria-hidden="true"/>{german ? de : label}</a>
+              ))}
+            </nav>
+            <Waitlist inline/>
+          </div>
+          <AssistantPreview german={german}/>
+        </div>
+      </section>
     </div>
   );
 }

@@ -1,10 +1,10 @@
-.preview { padding: clamp(52px,6vw,92px) 0; background:#f7f8fa; color:#171923; text-align:center; }
+.preview { scroll-margin-top: 70px; padding: clamp(52px,6vw,92px) 0; background:#f7f8fa; color:#171923; text-align:center; }
 .preview h2 { font: 700 clamp(32px,3.8vw,52px)/1.08 Arial,sans-serif; letter-spacing:-.05em; text-wrap:balance; margin-inline:20px; }
 .preview > p { max-width:680px; padding-inline:20px; margin:18px auto 0; color:#535b70; text-wrap:balance; }
 .preview > p:last-child { margin-top:28px; }
 .tabs, .sidebar button, .sidebar strong, .bar, .preview a, .chat strong, .row { display:flex; align-items:center; gap:9px; }
 .tabs { justify-content:center; flex-wrap:wrap; margin:36px 14px 28px; }
-.tabs button { background:white; border:1px solid #d8dbe2; border-radius:40px; padding:10px 21px; font-size:.92rem; font-weight:550; }
+.tabs button { scroll-margin-top: 100px; background:white; border:1px solid #d8dbe2; border-radius:40px; padding:10px 21px; font-size:.92rem; font-weight:550; }
 .tabs button:hover { border-color:#505568; }
 .tabs button[aria-pressed=true], .preview a { color:white; background:#233144; border-color:#233144; }
 .stage { --hue:#acc1db; position:relative; width:min(1240px,94%); margin:auto; padding: min(4vw,50px) min(10vw,128px) min(4vw,50px) min(4vw,50px); border-radius:26px; background:radial-gradient(ellipse at 93% 15%,var(--hue),transparent 63%),linear-gradient(145deg,#edeaf1,#c8c0db 65%,#a8b2c9); text-align:left; font-size:14px; }

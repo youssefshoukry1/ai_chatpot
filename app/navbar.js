@@ -19,8 +19,8 @@ const navigation = [
   {
     title: "Product", german: "Produkt",
     items: [
-      { label: "Product overview", de: "Produktübersicht", hint: "See what Shopreply handles", deHint: "Den Funktionsumfang von Shopreply ansehen", href: "/product", Icon: BookOpen },
-      { label: "Interactive demo", de: "Interaktive Demo", hint: "Ask a question as a shopper", deHint: "Eine Kundenfrage ausprobieren", href: "/demo", Icon: MessageSquare },
+      { label: "Product overview", de: "Produktübersicht", hint: "See what Shopreply handles", deHint: "Den Funktionsumfang von Shopreply ansehen", href: "/#overview", Icon: BookOpen },
+      { label: "Interactive demo", de: "Interaktive Demo", hint: "Ask a question as a shopper", deHint: "Eine Kundenfrage ausprobieren", href: "/#demo", Icon: MessageSquare },
       { label: "Customize answers", de: "Antworten anpassen", hint: "Try your own store policies", deHint: "Eigene Shop-Richtlinien testen", href: "/demo#demo-answers", Icon: SlidersHorizontal },
     ],
   },
@@ -35,17 +35,17 @@ const navigation = [
   {
     title: "Resources", german: "Ressourcen",
     items: [
-      { label: "How it works", de: "So funktioniert es", hint: "See what the demo can answer", deHint: "Sehen, welche Fragen die Demo beantwortet", href: "/resources", Icon: BookOpen },
-      { label: "FAQ", de: "Häufige Fragen", hint: "Answers about the demo and integrations", deHint: "Antworten zur Demo und zu Integrationen", href: "/resources#faq", Icon: MessageSquare },
-      { label: "Beta waitlist", de: "Beta-Warteliste", hint: "Request early access", deHint: "Frühzugang anfragen", href: "/#waitlist", Icon: Mail },
+      { label: "How it works", de: "So funktioniert es", hint: "Preview the four setup steps", deHint: "Die vier Schritte zur Einrichtung ansehen", href: "/#getting-started", Icon: BookOpen },
+      { label: "FAQ", de: "Häufige Fragen", hint: "Answers about the demo and integrations", deHint: "Antworten zur Demo und zu Integrationen", href: "/#faq", Icon: MessageSquare },
+      { label: "Integrations", de: "Integrationen", hint: "Explore planned connections", deHint: "Geplante Anbindungen ansehen", href: "/#integrations", Icon: Mail },
     ],
   },
 ];
 
 const featured = {
-  Product: { label: "Try a shopper conversation", de: "Eine Kundenanfrage testen", hint: "See how Shopreply answers using store policies.", deHint: "So antwortet Shopreply anhand deiner Shop-Richtlinien.", href: "/demo", Icon: MessageSquare },
+  Product: { label: "Try a shopper conversation", de: "Eine Kundenanfrage testen", hint: "See how Shopreply answers using store policies.", deHint: "So antwortet Shopreply anhand deiner Shop-Richtlinien.", href: "/#demo", Icon: MessageSquare },
   Solutions: { label: "Test a store policy", de: "Eine Shop-Richtlinie testen", hint: "Edit a sample answer and see the reply change.", deHint: "Eine Beispielantwort ändern und das Ergebnis sehen.", href: "/demo#demo-answers", Icon: SlidersHorizontal },
-  Resources: { label: "Join the beta", de: "An der Beta teilnehmen", hint: "Get notified when early access opens.", deHint: "Lass dich benachrichtigen, sobald der Frühzugang startet.", href: "/#waitlist", Icon: Mail },
+  Resources: { label: "Join the waitlist", de: "Auf die Warteliste", hint: "Get notified when early access opens.", deHint: "Lass dich benachrichtigen, sobald der Frühzugang startet.", href: "/#waitlist", Icon: Mail },
 };
 
 function localizeLink({ label, de, hint, deHint, href, Icon }, german) {
@@ -118,7 +118,7 @@ export function Navbar() {
       <div className="nav-actions">
         {languageControl}
         <button className="nav-sign-in text-neutral-700 hover:text-black" type="button" disabled>{german ? "Anmelden" : "Sign in"}</button>
-        <Link className="outline nav-demo" href="/demo">{german ? "Demo ansehen" : "Get a demo"}</Link>
+        <Link className="outline nav-demo" href="/#demo">{german ? "Demo ansehen" : "Get a demo"}</Link>
         <Link className="primary" href="/#waitlist">{german ? "Frühzugang sichern" : "Get early access"} <ArrowRight size={15} aria-hidden="true"/></Link>
       </div>
     </div>

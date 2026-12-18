@@ -4,8 +4,8 @@ const questions = [
   {
     id: "try-the-demo",
     question: "Can I try Shopreply before joining the beta?",
-    answer: "Yes. In the live demo, you can ask questions about shipping, returns, and order tracking.",
-    link: { label: "live demo", href: "/demo" },
+    answer: "Yes. Try the live demo without an account or a connected store.",
+    link: { label: "live demo", href: "/#demo" },
   },
   {
     id: "store-policies",
@@ -19,6 +19,21 @@ const questions = [
     answer: "Both are proposed integrations. You can register your interest in the Integrations section and save your platform choice when you join the waitlist.",
     link: { label: "Integrations section", href: "/#integrations" },
   },
+  {
+    id: "beta-access",
+    question: "What happens when I join the waitlist?",
+    answer: "We’ll use your email to contact you about beta access. Signing up does not activate a store integration.",
+  },
+  {
+    id: "team-review",
+    question: "What happens if a question needs a person?",
+    answer: "If no sample policy matches, the demo directs the shopper to your team. It does not create a real support ticket.",
+  },
+  {
+    id: "demo-privacy",
+    question: "Should I enter customer data in the demo?",
+    answer: "Use fictional details. You can test returns and other policies without real names, addresses or order numbers.",
+  },
 ];
 
 export default function FAQ() {
@@ -27,7 +42,7 @@ export default function FAQ() {
       <FaqLiquidAccordion
         items={questions}
         title="Frequently asked questions"
-        subtitle="Find answers about the demo, store policies, and integrations."
+        subtitle="Questions about the demo, beta access and privacy."
         defaultOpenId="platform-integrations"
       />
     </div>
