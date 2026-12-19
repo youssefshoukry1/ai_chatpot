@@ -1,113 +1,139 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, Bot, Check, ChevronRight, Headphones, Inbox, MessageSquare, Package, RotateCcw, Sparkles, Truck } from "lucide-react";
+import { ArrowRight, BookOpen, Bot, CreditCard, Headphones, LayoutDashboard, MessageSquare, FileText } from "lucide-react";
 import { useLandingLanguage } from "./landing-language";
+import { pricingPlans } from "./pricing-plans";
 import styles from "./dashboard-preview.module.css";
 
-const anchors = ["shipping", "returns", "order-tracking", "handoff"];
-const sections = [
-  { icon: Bot, label: ["Store assistant", "Shop-Assistent"], title: ["How replies work", "So entstehen Antworten"],
-    rows: [["Read the question", "Frage verstehen"], ["Find the policy", "Richtlinie finden"], ["Reply to the shopper", "Kunden antworten"]],
-    details: [["Order value", "Bestellwert"], ["Shipping policy", "Versandrichtlinie"], ["Free shipping", "Kostenlos"]],
-    source: ["Shipping policy · Delivery times and rates", "Versandrichtlinie · Lieferzeiten und Kosten"],
-    question: ["Is shipping free on an $80 order?", "Ist der Versand bei einem Bestellwert von 80 $ kostenlos?"],
-    answer: ["Yes. Your order qualifies for free standard shipping because it’s over $75.", "Ja. Ab einem Bestellwert von über 75 $ ist der Standardversand kostenlos."],
-    caption: ["Follow a shopper’s question from the first message to a reply based on your shipping policy.", "Sieh, wie aus einer Kundenfrage eine Antwort auf Basis deiner Versandrichtlinie entsteht."] },
-  { icon: BookOpen, label: ["Knowledge base", "Wissensdatenbank"], title: ["Store policies", "Shop-Richtlinien"],
-    rows: [["Returns & exchanges", "Rückgabe und Umtausch"], ["Shipping rates", "Versandkosten"], ["Order tracking", "Sendungsverfolgung"]],
-    details: [["30 days", "30 Tage"], ["Free over $75", "Kostenlos über 75 $"], ["Email link", "Link per E-Mail"]],
-    source: ["Returns policy · Eligibility and deadlines", "Retourenrichtlinie · Bedingungen und Fristen"],
-    question: ["Can I return a jacket I bought last week?", "Kann ich eine Jacke von letzter Woche zurückgeben?"],
-    answer: ["Yes, if it’s unused. You have 30 days from delivery to return it.", "Ja, wenn sie ungetragen ist. Du hast ab Lieferung 30 Tage Zeit für die Rückgabe."],
-    caption: ["Check which store policies the assistant uses to answer common questions.", "Prüfe, welche Richtlinien der Assistent für häufige Fragen nutzt."] },
-  { icon: Inbox, label: ["Conversations", "Unterhaltungen"], title: ["Recent conversations", "Letzte Unterhaltungen"],
-    rows: [["Tracking link", "Tracking-Link"], ["Return window", "Rückgabefrist"], ["Shipping costs", "Versandkosten"]],
-    details: [["Just now", "Gerade eben"], ["12 min ago", "Vor 12 Min."], ["24 min ago", "Vor 24 Min."]],
-    source: ["Order tracking · Shipping confirmation", "Sendungsverfolgung · Versandbestätigung"],
-    question: ["Where can I track my order?", "Wo kann ich meine Bestellung verfolgen?"],
-    answer: ["Open the tracking link in your shipping confirmation email to see the latest update.", "Öffne den Tracking-Link in deiner Versandbestätigung für den aktuellen Status."],
-    caption: ["Review recent conversations and see exactly what shoppers asked.", "Lies die letzten Unterhaltungen und sieh, was deine Kunden gefragt haben."] },
-  { icon: Headphones, label: ["Human handoff", "Teamübergabe"], title: ["Needs your team", "Dein Team ist gefragt"],
-    rows: [["Damaged delivery", "Beschädigte Lieferung"], ["Missing item", "Fehlender Artikel"], ["Address change", "Adressänderung"]],
-    details: [["Order #4812", "Bestellung #4812"], ["Order #4813", "Bestellung #4813"], ["Order #4814", "Bestellung #4814"]],
-    source: ["Damaged items · Contact email support", "Beschädigte Artikel · E-Mail-Support kontaktieren"],
-    question: ["My order arrived damaged.", "Meine Bestellung kam beschädigt an."],
-    answer: ["I’m sorry about that. Please reply to your order confirmation email so our team can help.", "Das tut mir leid. Bitte antworte auf deine Bestellbestätigung, damit unser Team dir helfen kann."],
-    caption: ["For exceptions like damaged items, your team needs the order number, the shopper’s message and the reason for review.", "Bei Sonderfällen wie beschädigter Ware braucht dein Team die Bestellnummer, die Kundennachricht und den Grund für die Prüfung."] },
+const tabs = [
+  ["shipping", LayoutDashboard, "Overview", "Übersicht"],
+  ["handoff", Bot, "Agent Builder", "Assistent erstellen"],
+  ["returns", BookOpen, "Knowledge Base", "Wissensdatenbank"],
+  ["billing", CreditCard, "Billing", "Abrechnung"],
 ];
 
-export default function DashboardPreview() {
+function Overview({ t }) {
+  const sources = [[t("Delivery", "Lieferung"), 22], [t("Exchanges", "Umtausch"), 16], [t("Other", "Sonstige"), 10]];
+  return <>
+    <div className={styles.metrics}>
+      {[[t("Requests", "Anfragen"), 48], [t("Answered", "Beantwortet"), 39], [t("For review", "Zur Prüfung"), 9]].map(([label, count]) =>
+        <div key={label}><span>{label}</span><strong>{count}</strong></div>
+      )}
+    </div>
+    <div className={styles.box}>
+      <h4>{t("Requests by topic", "Anfragen nach Thema")}</h4>
+      {sources.map(([name, value]) => <div key={name} className={styles.bar}>
+        <span>{name}</span><div><i style={{width: value / 48 * 100 + "%"}}/></div><b>{value}</b>
+      </div>)}
+    </div>
+  </>;
+}
+
+function Builder({ t }) {
+  const [tone, setTone] = useState(0);
+  return <>
+    <div className={styles.box}>
+      <h4>{t("Assistant settings", "Assistent einrichten")}</h4>
+      <div className={styles.row}><span>{t("Agent name", "Name")}</span><b>{t("Store assistant", "Shop-Assistent")}</b></div>
+      <div className={styles.row}>
+        <span>{t("Tone", "Tonfall")}</span>
+        <div className={styles.options}>
+          {[t("Friendly", "Freundlich"), t("Formal", "Formell")].map((label, i) =>
+            <button type="button" aria-pressed={i === tone} key={i} onClick={() => setTone(i)}>{label}</button>)}
+        </div>
+      </div>
+      <div className={styles.row}><span>{t("Greeting", "Begrüßung")}</span><b>{tone ? t("How may I assist you?", "Wie kann ich Ihnen helfen?") : t("Hi! How can I help?", "Hi! Wie kann ich dir helfen?")}</b></div>
+    </div>
+    <div className={styles.box}>
+      <h4><Headphones size={17}/>{t("Human handoff", "Teamübergabe")}</h4>
+      <p>{t("If a shopper reports damage, flag the order number and their message for the support team to review.", "Bei einer Schadensmeldung die Bestellnummer und die Nachricht zur Prüfung ans Supportteam weitergeben.")}</p>
+    </div>
+  </>;
+}
+
+function Knowledge({ t }) {
+  const policies = [
+    [t("Shipping policy", "Versandrichtlinie"), t("Delivery zones, rates and dispatch times", "Liefergebiete, Kosten und Versandzeiten")],
+    [t("Returns and exchanges", "Rückgabe und Umtausch"), t("Eligible items, deadlines and exceptions", "Zulässige Artikel, Fristen und Ausnahmen")],
+    [t("Order tracking", "Sendungsverfolgung"), t("Tracking links and missing parcels", "Tracking-Links und fehlende Pakete")],
+    [t("Support contacts", "Supportkontakte"), t("Team inbox and opening hours", "Team-Postfach und Öffnungszeiten")],
+  ];
+  return <div className={styles.box}>
+    <h4>{t("Policy library", "Richtlinien")}</h4>
+    {policies.map(([name, detail], i) => <div key={name} className={styles.row}>
+      <FileText size={17}/><div className={styles.policy}><b>{name}</b><p>{detail}</p></div>
+      <small>{i === 3 ? t("Draft", "Entwurf") : t("Published", "Veröffentlicht")}</small>
+    </div>)}
+  </div>;
+}
+
+function Billing({ t }) {
+  const [yearly, setYearly] = useState(false);
+  const plan = pricingPlans.business;
+  const amount = yearly ? plan.yearly : plan.monthly;
+  return <>
+    <div className={styles.box}>
+      <div className={styles.row}><h4>{plan.name}</h4><div className={styles.options}>
+        {[t("Monthly", "Monatlich"), t("Yearly", "Jährlich")].map((label, i) =>
+          <button type="button" key={i} aria-pressed={yearly === Boolean(i)} onClick={() => setYearly(Boolean(i))}>{label}</button>)}
+      </div></div>
+      <div className={styles.row}>{t("Proposed price", "Vorläufiger Preis")}<b>${amount} / {yearly ? t("year", "Jahr") : t("month", "Monat")}</b></div>
+      <div className={styles.row}>{t("Cost over 12 months", "Kosten für 12 Monate")}<b>${yearly ? amount : amount * 12}</b></div>
+    </div>
+    <div className={styles.box}>
+      <p>{t("Prices may change. This preview doesn’t start a subscription or collect payment.", "Preise können sich ändern. In der Vorschau wird kein Abo abgeschlossen und keine Zahlung ausgelöst.")}</p>
+      <a href="/pricing">{t("Compare plans", "Tarife vergleichen")} <ArrowRight size={15}/></a>
+    </div>
+  </>;
+}
+
+const panels = [Overview, Builder, Knowledge, Billing];
+
+export default function DashboardPreview({ store }) {
   const { german } = useLandingLanguage();
+  const t = (en, de) => german ? de : en;
   const [selected, select] = useState(0);
   useEffect(() => {
-    function selectFromHash() {
-      const index = anchors.indexOf(window.location.hash.slice(1));
-      if (index >= 0) select(index);
+    function sync() {
+      const hash = location.hash.slice(1);
+      const index = tabs.findIndex(([id]) => id === hash);
+      if (hash === "overview") select(0);
+      else if (hash === "order-tracking") select(2);
+      else if (index >= 0) select(index);
     }
-    selectFromHash();
-    window.addEventListener("hashchange", selectFromHash);
-    return () => window.removeEventListener("hashchange", selectFromHash);
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
   }, []);
-  const view = sections[selected];
-  const local = pair => pair[german ? 1 : 0];
-  const icons = selected === 0 ? [MessageSquare, BookOpen, Sparkles] : [Package, RotateCcw, Truck];
-
-  function controls(sidebar) {
-    return sections.map(({ icon: Icon, label }, index) => (
-      <button id={sidebar ? undefined : anchors[index]} key={label[0]} type="button" aria-pressed={selected === index} onClick={() => {
-        select(index);
-        if (anchors.includes(window.location.hash.slice(1))) window.history.replaceState(window.history.state, "", "#" + anchors[index]);
-      }}>
-        {sidebar && <Icon size={17} aria-hidden="true"/>}{local(label)}
-      </button>
-    ));
-  }
+  const Panel = panels[selected];
 
   return (
     <section id="overview" className={styles.preview} aria-labelledby="dashboard-title">
-      <h2 id="dashboard-title">{german ? "Dein Kundenservice an einem Ort." : "Your store’s support in one place."}</h2>
-      <p>{german ? "Entdecke, wie Shopreply Fragen, Shop-Richtlinien und dein Team verbindet." : "Explore how Shopreply connects shopper questions, store policies and your team."}</p>
-      <div className={styles.tabs}>{controls(false)}</div>
-      <div className={styles.stage} data-view={selected}>
-        <div className={styles.shell}>
-          <div className={styles.sidebar}>
-            <strong><MessageSquare size={22} aria-hidden="true"/>Shopreply</strong>
-            {controls(true)}
-          </div>
-          <div className={styles.main}>
-            <div className={styles.bar}>
-              <b>{german ? "Beispielshop" : "Sample store"}</b>
-              <span>{german ? "Vorschau" : "Preview"}</span>
-            </div>
-            <div key={selected} className={styles.content}>
-              <h3>{local(view.title)}</h3>
-              <div className={styles.rows}>
-                {view.rows.map((row, i) => {
-                  const Icon = icons[i];
-                  return <div key={row[0]} className={styles.row}>
-                    <Icon size={18} aria-hidden="true"/><strong>{local(row)}</strong>
-                    <span>{local(view.details[i])}</span>
-                    {selected === 0 && i < 2 && <ChevronRight className={styles.arrow} size={16} aria-hidden="true"/>}
-                  </div>;
-                })}
-              </div>
-              <div className={styles.summary}>
-                <Check size={18} aria-hidden="true"/>
-                {german ? "Antwortquelle" : "Reply source"}
-                <p>{local(view.source)}</p>
-              </div>
-            </div>
+      <h2 id="dashboard-title">{t("Inside your dashboard", "Ein Blick ins Dashboard")}</h2>
+      <p>{t("Explore the planned workspace with sample data. Changes here are for preview only.", "Erkunde das geplante Dashboard mit Beispieldaten. Änderungen gelten nur für diese Vorschau.")}</p>
+      <div className={styles.shell} id="order-tracking">
+        <div className={styles.side}>
+          <strong><MessageSquare size={20}/>Shopreply</strong>
+          <div className={styles.tabs} role="group" aria-label={t("Dashboard preview", "Dashboard-Vorschau")}>
+            {tabs.map(([id, Icon, en, de], index) => (
+              <button type="button" key={id} id={id} aria-pressed={selected === index} aria-controls="preview-panel" onClick={() => {
+                select(index);
+                if (tabs.some(([key]) => location.hash === "#" + key) || location.hash === "#order-tracking") {
+                  history.replaceState(history.state, "", "#" + id);
+                }
+              }}><Icon size={17}/>{t(en, de)}</button>
+            ))}
           </div>
         </div>
-        <div className={styles.chat} key={selected}>
-          <strong><Sparkles size={18} aria-hidden="true"/>{local(sections[0].label)}</strong>
-          <p>{local(view.question)}</p>
-          <p>{local(view.answer)}</p>
-          <a href="#demo">{german ? "Eigene Frage stellen" : "Ask your own question"}<ArrowRight size={16} aria-hidden="true"/></a>
+        <div className={styles.main}>
+          <div className={styles.top}><b>{store || t("Sample store", "Beispielshop")}</b><small>{t("Sample data", "Beispieldaten")}</small></div>
+          <div id="preview-panel" className={styles.body}>
+            <h3>{t(tabs[selected][2], tabs[selected][3])}</h3>
+            <Panel t={t}/>
+          </div>
         </div>
       </div>
-      <p aria-live="polite">{local(view.caption)}</p>
     </section>
   );
 }

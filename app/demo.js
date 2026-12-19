@@ -103,8 +103,8 @@ export function Waitlist({ platform = null, onClearPlatform = undefined, inline 
     <section id="waitlist" className="signup-section" aria-labelledby="waitlist-heading">
       <div className="signup-panel">
         <p className="signup-kicker"><Sparkles size={13} aria-hidden="true"/> <LocalizedText>{"Early Access Beta"}</LocalizedText></p>
-        <h2 id="waitlist-heading"><LocalizedText>{"Get early access to Shopreply"}</LocalizedText></h2>
-        <p className="signup-lede"><LocalizedText>{"Join the waitlist for a beta invitation."}</LocalizedText></p>
+        <h2 id="waitlist-heading">{german ? "Gemeinsam mit Shopbetreibern entwickeln" : "Built with store owners"}</h2>
+        <p className="signup-lede">{german ? "Was kostet dein Team Zeit? Was möchtest du selbst entscheiden? In der geplanten Beta soll dein Feedback unsere nächsten Schritte mitbestimmen. Trag dich bei Interesse auf die Warteliste ein." : "What slows your team down? Which decisions do you want to keep? We’re planning a beta to learn from store owners and use their feedback to decide what to build next. Join the waitlist to express interest."}</p>
         {form}
       </div>
     </section>
@@ -114,7 +114,7 @@ export function Waitlist({ platform = null, onClearPlatform = undefined, inline 
 
 const previewDuration = 6500;
 
-function Chat({ answersOpen = false, initialQuestion = "", autoplayExamples = true, Workflow }) {
+function Chat({ store = "", answersOpen = false, initialQuestion = "", autoplayExamples = true, Workflow }) {
   const { german, t } = useLandingLanguage();
   const [messages, setMessages] = useState(initialQuestion ? [] : initialConversation);
   const [draft, setDraft] = useState("");
@@ -241,7 +241,7 @@ function Chat({ answersOpen = false, initialQuestion = "", autoplayExamples = tr
     <section className="chat shop-chat" id="demo" tabIndex={-1} aria-label={t("Interactive chatbot demo")}>
       <header className="chat-header">
         <span className="shop-chat-mark"><Sparkles size={24} aria-hidden="true"/></span>
-        <div className="shop-chat-heading"><strong><LocalizedText>{"Store assistant"}</LocalizedText></strong><small><LocalizedText>{"Live demo · Sample store"}</LocalizedText></small></div>
+        <div className="shop-chat-heading"><strong><LocalizedText>{"Store assistant"}</LocalizedText></strong><small>{store ? <span className="demo-store-name">{store} · {german ? "Beispieldaten" : "Sample data"}</span> : <LocalizedText>{"Live demo · Sample store"}</LocalizedText>}</small></div>
         <span className="shop-chat-status"><LocalizedText>{"Live demo"}</LocalizedText></span>
         <details className="shop-chat-menu">
           <summary aria-label={t("Conversation options")}><Ellipsis size={19} aria-hidden="true"/></summary>

@@ -364,22 +364,6 @@ footer { padding-block: 22px; }
   padding-top: 15px;
   border-top: 1px solid #dedede;
 }
-.hero-topic-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-}
-.hero-topic-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: #4c4c4c;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.hero-topic-links a:hover { color: #3e3e3e; text-decoration: underline; }
-.hero-topic-links svg { color: #5f5f5f; flex: none; }
 [dir="rtl"] .shopreply-open-hero .ih-h1 { letter-spacing: 0; }
 
 /* Navigation and product sections */
@@ -885,10 +869,10 @@ footer { padding-block: 22px; }
 }
 
 /* Workflow showcase */
-.workflow-showcase { padding-block: clamp(54px, 7vw, 98px); background: #111111; color: #f7f7f7; }
-.workflow-heading { max-width: 650px; margin: 0 auto clamp(28px, 4vw, 50px); text-align: center; }
+.workflow-showcase { padding-block: clamp(54px, 7vw, 98px); background: #fff; color: #f7f7f7; }
+.workflow-heading { max-width: 650px; margin: 0 auto clamp(28px, 4vw, 50px); text-align: center; color: #171717; }
 .workflow-heading h2 { font: 650 clamp(30px, 4vw, 48px)/1.08 Arial, sans-serif; letter-spacing: -.045em; }
-.workflow-heading p { max-width: 53ch; margin: 13px auto 0; color: #bebebe; }
+.workflow-heading p { max-width: 53ch; margin: 13px auto 0; color: #555; }
 .workflow-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 8px; padding: 8px; border: 1px solid #343434; border-radius: 22px; background: #212121; }
 .workflow-row + .workflow-row { margin-top: 18px; }
 .workflow-copy { align-self: center; padding: clamp(16px, 3.3vw, 42px); min-width: 0; }
@@ -1471,7 +1455,6 @@ body { font-family: Arial, Helvetica, sans-serif; }
   border-color: #e5e5e5;
 }
 .support-handoff { background-color: #f7f7f7; border-color: #e5e5e5; }
-.workflow-showcase { background: #111; }
 .workflow-row { background: #1b1b1b; border-color: #3a3a3a; }
 .workflow-visual, .workflow-chat { background: #292929; }
 .signup-panel { background: #161616; border-color: #303030; box-shadow: none; }
@@ -1506,8 +1489,6 @@ body { font-family: Arial, Helvetica, sans-serif; }
 .shopreply-open-hero .ih-hero-ctas .ih-btn-ghost { background: #212121; border-color: #494949; color: #f8f8f8; }
 .shopreply-open-hero .ih-hero-ctas .ih-btn-ghost:hover { background: #303030; border-color: #777; }
 .shopreply-open-hero .ih-copy-proof { border-color: #353535; }
-.shopreply-open-hero .hero-topic-links a, .shopreply-open-hero .hero-topic-links svg { color: #bdbdbd; }
-.shopreply-open-hero .hero-topic-links a:hover { color: #fff; }
 .shopreply-open-hero .ih-hero-copy :focus-visible { outline-color: #e6e6e6; }
 @media (min-width: 930px) {
   .shopreply-open-hero .ih-shell { max-width: 1200px; }
@@ -1518,7 +1499,6 @@ body { font-family: Arial, Helvetica, sans-serif; }
 .shopreply-open-hero .ih-h1 { font-size: clamp(36px, 5.2cqw, 65px); line-height: 1.07; }
 .shopreply-open-hero .ih-lede { max-width: 53ch; margin-top: clamp(19px, 2.4cqw, 29px); color: #cecece; font-size: clamp(17px, 1.8cqw, 21px); line-height: 1.58; }
 .shopreply-open-hero .ih-copy-proof { margin-top: 21px; padding-top: 0; border-top: 0; }
-.shopreply-open-hero .hero-topic-links a { color: #eee; font-size: .91rem; }
 .shopreply-open-hero .ih-hero-ctas { margin-top: 22px; }
 /* Early access in the hero */
 .shopreply-open-hero .ih-hero-ctas:empty { display: none; }
@@ -1546,95 +1526,50 @@ body { font-family: Arial, Helvetica, sans-serif; }
 
 .shopreply-open-hero.ih-root {
   container-type: inline-size;
+  position: relative;
   background: #101010;
 }
+.hero-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: #ffffff19;
+  mask-image: linear-gradient(90deg, black, transparent 34%, transparent 66%, black);
+}
+@container (max-width: 760px) {
+  .hero-waves { opacity: .55; }
+}
 .shopreply-open-hero .ih-shell.hero-layout {
-  display: grid;
-  min-height: calc(100dvh - 60px);
-  align-content: center;
-  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
-  gap: clamp(32px, 5cqw, 72px);
-  align-items: center;
-  width: min(var(--content-width), 100% - 2 * var(--gutter));
-  max-width: none;
+  position: relative;
+  width: min(840px, 100% - 2 * var(--gutter));
   margin-inline: auto;
-  padding-block: var(--section-space);
-  text-align: left;
+  padding-block: clamp(68px, 8vw, 122px);
+  text-align: center;
 }
-.shopreply-open-hero .hero-layout .ih-hero-copy {
-  padding: 0;
-}
-.shopreply-open-hero .ih-h1 {
-  margin: 0;
-  font-size: clamp(44px, 4.9cqw, 64px);
-  line-height: 1.04;
-  letter-spacing: -.055em;
-}
+.shopreply-open-hero .hero-layout .ih-hero-copy { padding: 0; }
+.shopreply-open-hero .ih-h1 { margin: 0; font-size: clamp(28px, 9.2cqw, 72px); line-height: 1.04; letter-spacing: -.055em; }
 .shopreply-open-hero .ih-h1-acc { display: block; color: #aaaeb5; }
 .shopreply-open-hero .ih-lede {
-  max-width: 990px;
-  margin: 24px 0;
+  max-width: 52ch;
+  margin: 22px auto 30px;
   font-size: clamp(16px, 1.45cqw, 19px);
   line-height: 1.48;
-  color: #a4abb6;
+  color: #bdbdbd;
+  text-wrap: balance;
 }
-.hero-topic-links { gap: 12px 22px; }
-.shopreply-open-hero .hero-topic-links a { gap: 9px; font-weight: 500; color: white; }
-.shopreply-open-hero .hero-topic-links svg { color: inherit; }
-.hero-waitlist .signup-email input { width: 100%; font-size: 14px; }
-.hero-waitlist .signup-email input::placeholder { color: #a4abb6; }
-.hero-waitlist .signup-form .signup-button { font-size: 14px; }
-.hero-waitlist .signup-note { margin: 13px 0 0; color: #a4abb6; font-size: 13px; }
-
-.hero-conversation {
-  margin: 0;
-  background: #181818;
-  color: #f5f5f5;
-  border: 1px solid #393939;
-  border-radius: 12px;
-  font: 15px/1.5 Arial, sans-serif;
-}
-.hero-conversation figcaption, .hero-policy {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-.hero-conversation figcaption {
-  padding: 16px 22px;
-  border-bottom: 1px solid #333;
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -.035em;
-}
-.hero-conversation figcaption span {
-  margin-left: auto;
-  font: 12px/1.5 Arial, sans-serif;
-  letter-spacing: normal;
-  color: #bbb;
-  border: 1px solid #404040;
-  border-radius: 5px;
-  padding: 2px 8px;
-}
-.hero-messages { padding: clamp(16px, 2cqw, 26px); }
-.hero-messages small { display: block; color: #bcbcbc; font-size: 12px; margin-bottom: 6px; }
-.hero-question { width: 83%; margin: 0 0 22px auto; }
-.hero-question small { text-align: right; }
-.hero-messages p { margin: 0; }
-.hero-question p { padding: 12px 15px; background: #303030; border-radius: 9px 9px 2px 9px; }
-.hero-response { width: 92%; }
-.hero-policy {
-  margin-top: 15px;
-  border-top: 1px solid #373737;
-  padding-top: 12px;
-  font-size: 13px;
-  flex-wrap: wrap;
-}
-.hero-policy span, .hero-policy svg { color: #bcbcbc; }
-@container (max-width: 930px) {
-  .shopreply-open-hero .ih-shell.hero-layout {
-    grid-template-columns: minmax(0, 1fr);
-    width: calc(100% - 2 * var(--gutter));
-  }
-  .shopreply-open-hero .ih-h1 { font-size: clamp(27px, 9.2cqw, 64px); }
-  .hero-conversation { max-width: 500px; }
+.store-entry { display: flex; padding: 5px; background: #1c1c1c; border: 1px solid #444; border-radius: 12px; max-width: 540px; margin: auto; }
+.store-entry label, .store-entry button { display: flex; align-items: center; gap: 10px; }
+.store-entry label { flex: 1; min-width: 0; padding-inline: 12px; color: #bbb; }
+.store-entry input { flex: 1; padding-inline: 0; background: transparent; color: white; border: none; font-size: 16px; }
+.store-entry input::placeholder { color: #aaa; }
+.store-entry button { justify-content: center; padding: 12px 18px; border: 0; border-radius: 8px; background: white; color: #111; font-size: .94rem; font-weight: 650; }
+.store-entry button:hover { background: #eee; }
+#store-note { margin: 13px auto 0; color: #aaa; font-size: .82rem; text-wrap: balance; }
+.demo-store-name { display: block; overflow-wrap: anywhere; white-space: normal; }
+.shopreply-hero { border-bottom: 1px solid #292929; }
+@container (max-width: 480px) {
+  .store-entry { flex-direction: column; gap: 4px; }
 }
