@@ -15,7 +15,7 @@ export default function Home() {
       <SectionReveal className="section-reveal-hero"><Hero onPreview={setStore}/></SectionReveal>
       <SectionReveal><WorkflowShowcase store={store}/></SectionReveal>
       <SectionReveal><DashboardPreview store={store}/></SectionReveal>
-      <SectionReveal><GettingStarted/></SectionReveal>
+      <SectionReveal><GettingStarted store={store}/></SectionReveal>
       <SignupAndIntegrations/>
     </div>
   );

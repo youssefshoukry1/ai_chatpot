@@ -34,54 +34,67 @@ const menu = [
   [CircleHelp, "Help", "Hilfe"],
 ];
 
-function Preview({ active, lang, previewRef }) {
+function Preview({ active, lang, previewRef, store }) {
   const t = (en, de) => lang ? de : en;
-  const page = [1, 3, 2, 0][active];
+  const showChat = active === 3;
+  const page = [1, 3, 2, 2][active];
   const [Icon, en, de] = menu[page];
   const title = active ? steps[active].title[lang] : t("Shopify integration", "Shopify-Integration");
   const values = [
     ["428", "12", "Shopify Basic"],
     [t("3–5 days", "3–5 Tage"), "€4.90", t("30 days", "30 Tage")],
     ["Shopreply", t("Friendly", "Freundlich"), "EN / DE"],
-    ["Live", "Online", "Shopify"],
   ][active];
   const labels = [
     [t("Products", "Produkte"), t("Collections", "Kollektionen"), t("Store plan", "Shop-Tarif")],
     [t("Delivery", "Lieferzeit"), t("Shipping", "Versand"), t("Returns", "Retouren")],
     [t("Name", "Name"), t("Tone", "Ton"), t("Languages", "Sprachen")],
-    [t("Status", "Status"), "Chat", t("Platform", "Plattform")],
   ][active];
   return (
-    <div ref={previewRef} className={styles.preview} aria-hidden="true">
-      <div className={styles.side}>
+    <div ref={previewRef} className={styles.preview}>
+      <div className={styles.side} aria-hidden="true">
         <strong><MessageSquare/>Shopreply</strong>
         {menu.map(([Item, label, translation], i) => (
           <span key={label} data-active={page === i}><Item/>{t(label, translation)}</span>
         ))}
       </div>
       <div className={styles.main}>
-        <div className={styles.crumb}>{t(en, de)} <ChevronRight/> <b>{active ? "Shopreply" : "Shopify"}</b></div>
+        <div className={styles.crumb}>{t(en, de)} <ChevronRight/> <b>{showChat ? t("Chat preview", "Chat-Vorschau") : active ? "Shopreply" : "Shopify"}</b></div>
         <div className={styles.heading}>
           {active ? <Icon/> : <i className={styles.logo}/>}
           <div><strong>{title}</strong>{active ? steps[active].copy[lang] : t("Planned connection for your storefront.", "Geplante Anbindung für deinen Shop.")}</div>
-          <span>●　{[t("Preview", "Vorschau"), t("Saved", "Gespeichert"), t("Ready", "Bereit"), "Live"][active]}</span>
+          <span>●　{[t("Preview", "Vorschau"), t("Saved", "Gespeichert"), t("Ready", "Bereit"), t("Preview", "Vorschau")][active]}</span>
         </div>
-        <div className={styles.store}>
+        {showChat ? (
+          <div className={styles.chat}>
+            <div className={styles.chatHeader}>
+              <MessageSquare/>
+              <div><strong>{t("Store assistant", "Shop-Assistent")}</strong>
+                <span>{store || "mystorebrand.myshopify.com"}</span>
+              </div>
+            </div>
+            <div className={styles.messages}>
+              <span>{t("Hi! How can I help you today?", "Hallo! Wie kann ich dir helfen?")}</span>
+              <span className={styles.shopper}>{t("How long do I have to return my shirt?", "Wie lange kann ich mein T-Shirt zurückgeben?")}</span>
+              <span>{t("You have 30 days to return it. Would you like the return instructions?", "Du hast 30 Tage Zeit. Soll ich dir erklären, wie die Rückgabe funktioniert?")}</span>
+            </div>
+          </div>
+        ) : <div className={styles.store}>
           <div className={styles.product}/>
           <div>
             <strong>{t("Link Storefront", "Shop verknüpfen")}</strong>
-            <span>mystorebrand.myshopify.com <ExternalLink/></span>
+            <span>{store || "mystorebrand.myshopify.com"} <ExternalLink/></span>
             <i className={styles.logo}/> Shopify
           </div>
           <div className={styles.details}>
             <b>{active ? t(en, de) : t("Store details", "Shop-Details")}</b>
             {[Package, Tag, Users].map((Symbol, i) => <div key={i}><Symbol/>{labels[i]}<span>{values[i]}</span></div>)}
           </div>
-        </div>
+        </div>}
         <div className={styles.progress}>
           <div><strong>{t("Setup progress", "Fortschritt")}</strong>{active + 1} {t("of 4 completed", "von 4 erledigt")}</div>
           <div className={styles.track}><i style={{width: (active + 1) * 25 + "%"}}/></div>
-          {steps.map((step, i) => (
+          {!showChat && steps.map((step, i) => (
             <div className={styles.row} key={step.title[0]} data-done={i <= active}>
               <i>{i <= active && <Check/>}</i>
               <span>{step.title[lang]}</span>
@@ -94,7 +107,7 @@ function Preview({ active, lang, previewRef }) {
   );
 }
 
-export default function GettingStarted() {
+export default function GettingStarted({ store }) {
   const { german } = useLandingLanguage();
   const lang = german ? 1 : 0;
   const [active, setActive] = useState(0);
@@ -126,7 +139,7 @@ export default function GettingStarted() {
             ))}
           </ol>
         </div>
-        <Preview active={active} lang={lang} previewRef={previewRef}/>
+        <Preview active={active} lang={lang} previewRef={previewRef} store={store}/>
       </div>
     </section>
   );
