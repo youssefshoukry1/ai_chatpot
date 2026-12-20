@@ -10,8 +10,8 @@ const questions = [
   {
     id: "store-policies",
     question: "Can I use my own store policies?",
-    answer: "Yes. Open Edit demo answers in the live demo, replace the sample replies with your own wording, and ask a question to test the change.",
-    link: { label: "live demo", href: "/demo#demo-answers" },
+    answer: "The live demo uses sample policies. Support for your own store policies is planned.",
+    link: { label: "live demo", href: "/demo" },
   },
   {
     id: "platform-integrations",

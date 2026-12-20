@@ -5,8 +5,8 @@ import PageIntro from "../page-intro";
 export const metadata = { title: "Product | Shopreply" };
 
 const features = [
-  { title: "Start with your store policies", detail: "Use your own wording for delivery estimates, return windows, and tracking instructions.", href: "/demo#demo-answers", action: "Edit sample answers" },
-  { title: "See how the reply is grounded", detail: "Edit a sample shipping answer and test how the reply changes.", href: "/#policy-example-heading", action: "See the policy example" },
+  { title: "Start with your store policies", detail: "Explore sample delivery times, return windows and tracking instructions.", href: "/demo", action: "Try the live demo" },
+  { title: "See how the reply is grounded", detail: "See how a shipping policy guides a reply.", href: "/#policy-example-heading", action: "See the policy example" },
   { title: "Know when support should step in", detail: "See an example of a case that needs human review and the context the team would receive.", href: "/#handoff", action: "See the handoff example" },
 ];
 

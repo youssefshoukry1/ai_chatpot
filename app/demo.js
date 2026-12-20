@@ -114,11 +114,10 @@ export function Waitlist({ platform = null, onClearPlatform = undefined, inline 
 
 const previewDuration = 6500;
 
-function Chat({ store = "", answersOpen = false, initialQuestion = "", autoplayExamples = true, Workflow }) {
+function Chat({ store = "", initialQuestion = "", autoplayExamples = true, Workflow }) {
   const { german, t } = useLandingLanguage();
   const [messages, setMessages] = useState(initialQuestion ? [] : initialConversation);
   const [draft, setDraft] = useState("");
-  const [answers, setAnswers] = useState(() => topics.map(topic => topic.answer));
   const threadRef = useRef(null);
   const nextTopic = useRef(0);
   const sentInitialQuestion = useRef(false);
@@ -182,7 +181,7 @@ function Chat({ store = "", answersOpen = false, initialQuestion = "", autoplayE
     function playNext() {
       const index = nextTopic.current;
       const topic = topics[index];
-      const answer = [answers[index].trim() || topic.answer];
+      const answer = [topic.answer];
       nextTopic.current = (index + 1) % topics.length;
       setVisibleAnswer("");
       setMessages([{ input: topic.question, answer, policy: true, time: "10:24 AM" }]);
@@ -193,7 +192,7 @@ function Chat({ store = "", answersOpen = false, initialQuestion = "", autoplayE
 
     timer = window.setTimeout(playNext, 550);
     return () => window.clearTimeout(timer);
-  }, [answers, autoplay, inView, reducedMotion, Workflow]);
+  }, [autoplay, inView, reducedMotion, Workflow]);
 
   function stopPreview() {
     if (!autoplay) return;
@@ -201,17 +200,14 @@ function Chat({ store = "", answersOpen = false, initialQuestion = "", autoplayE
     setStreamAnswer(null);
   }
 
-  function send(question, testTopicIndex = null) {
+  function send(question) {
     const input = question.trim();
     if (!input || (streaming && !autoplay)) return;
     stopPreview();
     const damaged = /\b(damag(?:e|ed)|broken|cracked|defective|beschädigt|defekt|kaputt)\b/i.test(input);
-    const tested = testTopicIndex !== null;
-    const matched = tested
-      ? [answers[testTopicIndex].trim() || topics[testTopicIndex].answer]
-      : damaged ? [] : topics.flatMap((topic, index) => topic.match.test(input) ? [answers[index].trim()] : []).filter(Boolean);
+    const matched = damaged ? [] : topics.filter(topic => topic.match.test(input)).map(topic => topic.answer);
     if (!damaged && !matched.length && /\b(order\w*|package\w*|bestellung\w*|paket\w*)\b/i.test(input)) {
-      const trackingAnswer = answers[2].trim();
+      const trackingAnswer = topics[2].answer;
       if (trackingAnswer) matched.push(trackingAnswer);
     }
     const answer = damaged ? [damagedOrderReply] : matched.length ? matched : ["I can help with shipping, returns, and tracking. For other questions, reply to your order confirmation to reach the store."];
@@ -220,9 +216,8 @@ function Chat({ store = "", answersOpen = false, initialQuestion = "", autoplayE
       setVisibleAnswer("");
       setStreamAnswer({ answer, delay: Workflow ? 850 : 180 });
     }
-    setMessages(previous => [...previous, { input, answer, policy: matched.length > 0, time, tested }]);
+    setMessages(previous => [...previous, { input, answer, policy: matched.length > 0, time }]);
     setDraft("");
-    if (tested) threadRef.current?.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "instant" : "smooth" });
   }
 
   const sendInitialQuestion = useEffectEvent(() => send(initialQuestion));
@@ -268,7 +263,7 @@ function Chat({ store = "", answersOpen = false, initialQuestion = "", autoplayE
       )}
       <div className="thread" role="log" aria-live={autoplay ? "off" : "polite"} tabIndex={0} aria-label={t("Conversation")} ref={threadRef} onFocus={stopPreview}>
         {messages.length === 0 && <p className="shop-chat-empty"><LocalizedText>{"Ask about shipping, returns, or tracking to start a conversation."}</LocalizedText></p>}
-        {messages.map(({ input, answer, policy, time, tested }, index) => {
+        {messages.map(({ input, answer, policy, time }, index) => {
           const writing = streaming && index === messages.length - 1;
           return (
           <div className="exchange" key={`${previewRun}-${index}`}>
@@ -280,7 +275,7 @@ function Chat({ store = "", answersOpen = false, initialQuestion = "", autoplayE
                   Workflow && !visibleAnswer
                     ? <span className="workflow-typing" aria-hidden="true"><i/><i/><i/></span>
                     : <p className="bubble shop-chat-stream" aria-hidden="true">{visibleAnswer}<span className="shop-chat-cursor"/></p>
-                ) : <p className="bubble" data-tested={tested || undefined}>{answer.map(t).join(" ")}</p>}
+                ) : <p className="bubble">{answer.map(t).join(" ")}</p>}
                 {policy && !writing && <small className="shop-chat-policy"><Check size={13} aria-hidden="true"/> <LocalizedText>{"Answered via Store Policy"}</LocalizedText></small>}
               </div>
             </div>
@@ -301,24 +296,6 @@ function Chat({ store = "", answersOpen = false, initialQuestion = "", autoplayE
           <input aria-label={t("Your question")} placeholder={t("Type a question…")} value={draft} maxLength={400} onFocus={stopPreview} onChange={event => { stopPreview(); setDraft(event.target.value); }} required/>
           <button className="primary" disabled={streaming && !autoplay}><Send size={16} aria-hidden="true"/> <LocalizedText>{"Send"}</LocalizedText></button>
         </form>
-        <details id="demo-answers" open={answersOpen || undefined}>
-          <summary onClick={stopPreview}><LocalizedText>{"Edit demo answers"}</LocalizedText></summary>
-          {topics.map((topic, index) => (
-            <div className="shop-chat-answer-editor" key={topic.title}>
-              <label>
-                {t(topic.title)}
-                <textarea maxLength={500} value={t(answers[index])} onChange={event => {
-                  const { value } = event.target;
-                  stopPreview();
-                  setAnswers(previous => previous.map((answer, position) => position === index ? value : answer));
-                }}/>
-              </label>
-              <button type="button" className="shop-chat-test-answer" disabled={streaming && !autoplay} onClick={() => send(topic.question, index)}>
-                {t("Test answer")} <Send size={13} aria-hidden="true"/>
-              </button>
-            </div>
-          ))}
-        </details>
       </div>
     </section>
   );
@@ -332,7 +309,6 @@ function Chat({ store = "", answersOpen = false, initialQuestion = "", autoplayE
       waiting={streaming && !visibleAnswer}
       autoplay={autoplay}
       togglePreview={togglePreview}
-      stopPreview={stopPreview}
       disabled={streaming && !autoplay}
     >{chat}</Workflow>
   );

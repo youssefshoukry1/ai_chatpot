@@ -46,7 +46,7 @@ export default function Hero({ onPreview }: { onPreview: (host: string) => void 
             <p className="ih-lede">{german ? "Shopreply beantwortet häufige Fragen und verweist bei Sonderfällen auf dein Team." : "Shopreply answers routine questions and directs shoppers to your team for exceptions."}</p>
             <ul className="hero-demo-benefits">
               <li><CircleCheck aria-hidden="true"/>{german ? "Demo ohne Anmeldung" : "No sign-up required"}</li>
-              <li><CircleCheck aria-hidden="true"/>{german ? "Beispielantworten anpassen" : "Customize sample answers"}</li>
+              <li><CircleCheck aria-hidden="true"/>{german ? "Kein Shop-Zugriff nötig" : "No store access needed"}</li>
             </ul>
             <form className="store-entry" onSubmit={startDemo}>
               <label>

@@ -77,33 +77,29 @@
     font-weight: 700;
     text-align: left;
   }
-  .intro { text-align: left; margin: 12px 0 30px; text-wrap: initial; }
-  .walkthrough li { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .walkthrough li + li { margin-top: 30px; padding-top: 30px; border-top: 1px solid #e6e6e6; }
-  .step { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; }
-  .step span {
-    background: #111;
-    color: white;
-    border-radius: 50%;
-    font-size: 13px;
-    width: 32px;
-    line-height: 32px;
-    text-align: center;
+  .intro { text-align: left; margin: 10px 0 26px; text-wrap: initial; }
+  .walkthrough li { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .walkthrough li + li { margin-top: 0; }
+  .walkthrough li:not(:last-child) .dashboard { display: none; }
+  .step { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 3px 12px; position: relative; }
+  .walkthrough li:not(:last-child) .step { padding-bottom: 21px; }
+  .walkthrough li:not(:last-child) .step::before {
+    content: "";
+    position: absolute;
+    left: 13.5px;
+    top: 32px;
+    bottom: 4px;
+    width: 1px;
+    background: #ddd;
   }
-  .step span b { display: none; }
-  .step h3 { margin: 0; font-size: 22px; line-height: 1.16; }
-  .step p { grid-column: 1 / -1; font-size: 15px; }
+  .step span { background: #111; color: white; border-radius: 50%; font-size: 12px; line-height: 28px; text-align: center; }
+  .step span b, .bar, .messages p:first-child, .source, .header span { display: none; }
+  .step h3 { margin: 0; font-size: 19px; line-height: 1.2; }
+  .step p { grid-column: 2; font-size: 15px; line-height: 1.4; }
   .dashboard { margin: 0; width: 100%; border-radius: 12px; }
-  .bar { display: none; }
   .stage { padding: 0; display: block; background: white; }
   .chat { width: 100%; border: 0; }
-  .header { padding: 14px 16px; background: #f6f6f6; gap: 10px; }
-  .walkthrough li:first-child .header span { display: none; }
-  .fields { padding: 0 16px; }
-  .fields div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 13px 0; }
-  .fields dt { font-size: 13px; flex-shrink: 0; max-width: 42%; }
-  .fields dd { margin: 0; min-width: 0; text-align: right; }
-  .fields svg { display: none; }
-  .messages { padding: 16px; }
-  .source { margin: 0; padding: 12px 16px; border-top: 1px solid #eee; }
+  .header { padding: 10px 14px; gap: 9px; }
+  .header svg { width: 26px; height: 26px; padding: 6px; }
+  .messages { padding: 14px; gap: 10px; }
 }

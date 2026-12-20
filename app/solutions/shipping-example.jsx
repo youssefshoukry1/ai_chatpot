@@ -64,7 +64,7 @@ export default function SolutionExample({ topic, solution }) {
           <div><strong>{t("Demo and planned features")}</strong><p>{t(solution.planned)}</p></div>
         </div>
         <div className="shipping-receipt-actions">
-          <Link className="shipping-receipt-link" href="/demo#demo-answers">{t("Edit sample answers")} <ArrowRight size={16} aria-hidden="true"/></Link>
+          <Link className="shipping-receipt-link" href="/demo">{t("Try the live demo")} <ArrowRight size={16} aria-hidden="true"/></Link>
         </div>
       </article>
     </section>

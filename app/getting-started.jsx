@@ -36,25 +36,25 @@ export default function GettingStarted({ store }) {
   const steps = [
     {
       title: t("Connect your store", "Shop verbinden"),
-      copy: t("Choose your storefront so your assistant knows which shop it represents.", "Wähle den Shop aus, für den dein Assistent antworten soll."),
+      copy: t("Choose your platform and enter your store URL.", "Wähle deine Plattform und gib deine Shop-Adresse ein."),
       icon: Store, label: t("Storefront", "Shop"),
       rows: [[t("Platform", "Plattform"), "Shopify"], [t("Store address", "Shop-Adresse"), domain], [t("Assistant name", "Name des Assistenten"), t("Store assistant", "Shop-Assistent")]],
     },
     {
       title: t("Add your store policies", "Shop-Regeln hinzufügen"),
-      copy: t("Describe which products can be gift-wrapped and how shoppers can request it.", "Lege fest, welche Artikel als Geschenk verpackt werden können und wie Kunden die Option auswählen."),
+      copy: t("Add details like how to request gift wrapping.", "Erkläre zum Beispiel, wie Kunden eine Geschenkverpackung bestellen."),
       icon: BookOpen, label: t("Gift wrapping", "Geschenkverpackung"),
       rows: [[t("Eligible items", "Geeignete Artikel"), t("Clothing", "Kleidung")], [t("Gift message", "Grußkarte"), t("Included", "Inklusive")], [t("Where to select", "Auswahl"), t("In the cart", "Im Warenkorb")]],
     },
     {
       title: t("Customize your assistant", "Assistenten anpassen"),
-      copy: t("Pick a language and tone, then write the first message shoppers see when they open the chat.", "Wähle Sprache und Ton und schreibe die erste Nachricht, die deine Kunden im Chat sehen."),
+      copy: t("Set the language, tone and greeting.", "Lege Sprache, Ton und Begrüßung fest."),
       icon: SlidersHorizontal, label: t("Chat settings", "Chat-Einstellungen"),
       rows: [[t("Language", "Sprache"), t("English", "Deutsch")], [t("Tone", "Ton"), t("Friendly", "Freundlich")], [t("Greeting", "Begrüßung"), t("Welcome! What can I help you find?", "Willkommen! Was suchst du heute?")]],
     },
     {
-      title: t("Review your chat and go live", "Chat prüfen und veröffentlichen"),
-      copy: t("Try a sample question and check that the reply matches your gift options before launch.", "Teste vor dem Start, ob die Antwort zu deinen Geschenkoptionen passt."),
+      title: t("Test and launch", "Testen und starten"),
+      copy: t("Check a sample reply before turning on chat.", "Prüfe eine Beispielantwort, bevor du den Chat aktivierst."),
       icon: MessageSquare, label: t("Chat preview", "Chat-Vorschau"),
     },
   ];
@@ -62,7 +62,7 @@ export default function GettingStarted({ store }) {
   return (
     <section className={styles.section} aria-labelledby="getting-started">
       <h2 id="getting-started">{t("How to get started", "So startest du mit Shopreply")}</h2>
-      <p className={styles.intro}>{t("Follow a sample store through the planned chatbot setup.", "So könnte die Einrichtung des Chatbots in einem Beispielshop aussehen.")}</p>
+      <p className={styles.intro}>{t("A preview of the four planned setup steps.", "Die vier geplanten Schritte im Überblick.")}</p>
       <ol className={styles.walkthrough} ref={list}>
         {steps.map(({ title, copy, icon: Icon, label, rows }, index) => (
           <li key={index} data-current={active === index}>
@@ -91,7 +91,7 @@ export default function GettingStarted({ store }) {
                   </dl> : <div className={styles.messages}>
                     <p>{steps[2].rows[2][1]}</p>
                     <p className={styles.shopper}>{t("Can you gift-wrap a sweater and add a note?", "Könnt ihr einen Pullover als Geschenk verpacken und eine Karte beilegen?")}</p>
-                    <p>{t("Yes! Choose gift wrapping in your cart and enter your message. We will include it with the sweater.", "Ja! Wähle im Warenkorb die Geschenkverpackung und gib deinen Grußtext ein. Wir legen die Karte zum Pullover.")}</p>
+                    <p>{t("Yes! Select gift wrapping in your cart and add your message.", "Ja! Wähle im Warenkorb die Geschenkverpackung und gib deinen Grußtext ein.")}</p>
                   </div>}
                 </div>
                 {!rows && <div className={styles.source}><BookOpen aria-hidden="true"/>{t("Based on your gift options", "Basierend auf deinen Geschenkoptionen")}</div>}

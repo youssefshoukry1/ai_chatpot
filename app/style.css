@@ -394,7 +394,7 @@ footer { padding-block: 22px; }
 .features { column-gap: clamp(16px, 4vw, 48px); }
 .features article { padding-top: 18px; border-top-color: #d6d6d6; scroll-margin-top: 140px; }
 .policy-icon { width: 39px; height: 39px; margin-bottom: 12px; }
-#demo, #demo-answers, #policies, #waitlist, #policy-example-heading, #handoff-heading { scroll-margin-top: 144px; }
+#demo, #policies, #waitlist, #policy-example-heading, #handoff-heading { scroll-margin-top: 144px; }
 @media (max-width: 760px) {
   .live-demo { grid-template-columns: 1fr; }
 }
@@ -1026,17 +1026,7 @@ footer { padding-block: 22px; }
 .shop-chat .input-row input { padding: 5px; border: 0; background: transparent; font-size: .83rem; }
 .shop-chat .input-row .primary { gap: 5px; border: 0; border-radius: 7px; padding: 6px 8px; background: #515151; font-size: .79rem; }
 .shop-chat .input-row .primary:hover { background: #404040; }
-.shop-chat #demo-answers summary { color: #505050; font-size: .8rem; }
-.shop-chat-answer-editor { margin-block: 9px; }
-.shop-chat-test-answer { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; padding: 4px 8px; border: 1px solid #cecece; border-radius: 6px; background: #ededed; color: #3f3f3f; font-size: .76rem; font-weight: 650; }
-.shop-chat-test-answer:hover:enabled { background: #e0e0e0; }
-.shop-chat-test-answer:disabled { opacity: .6; cursor: wait; }
-@media (prefers-reduced-motion: no-preference) {
-  .shop-chat .shop-chat-reply .bubble[data-tested="true"] { animation: shop-chat-test-glow 900ms ease-out; }
-}
-@keyframes shop-chat-test-glow {
-  25% { background-color: #e2e2e2; box-shadow: 0 0 0 4px #e2e2e2; }
-}
+
 @media (max-width: 360px) {
   .shop-chat .chat-header, .shop-chat .thread, .shop-chat .chat-controls { padding-inline: 9px; }
   .shop-chat .topics { padding-inline: 9px; }
@@ -1422,7 +1412,6 @@ footer { padding-block: 22px; }
   .capabilities .cap-previews { display: none; }
   .cap-mobile-preview { display: block; margin-block: 12px 18px; }
 }
-.workflow-editor-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; color: #dddddd; font-size: .88rem; }
 
 /* Monochrome layout */
 :root {

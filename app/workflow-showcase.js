@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { LocalizedText, useLandingLanguage } from "./landing-language";
-import { BookOpen, CheckCircle2, MessageSquare, Pause, Play, SlidersHorizontal } from "lucide-react";
+import { BookOpen, CheckCircle2, MessageSquare, Pause, Play } from "lucide-react";
 import Demo from "./demo";
 
-function Workflow({ message, summaries, waiting, autoplay, togglePreview, stopPreview, disabled, children }) {
+function Workflow({ message, summaries, waiting, autoplay, togglePreview, disabled, children }) {
   const { t } = useLandingLanguage();
   const [checking, setChecking] = useState(false);
   useEffect(() => {
@@ -44,10 +44,6 @@ function Workflow({ message, summaries, waiting, autoplay, togglePreview, stopPr
             </li>
           ))}
         </ol>
-        <a className="workflow-editor-link" href="#demo-answers" onClick={() => {
-          stopPreview();
-          document.getElementById("demo-answers")?.setAttribute("open", "");
-        }}><SlidersHorizontal size={15} aria-hidden="true"/> {t("Edit demo answers")}</a>
       </div>
       <div className="workflow-visual workflow-chat">{children}</div>
     </article>
@@ -59,8 +55,8 @@ export default function WorkflowShowcase({ store }) {
     <section className="workflow-showcase" aria-labelledby="policy-example-heading">
       <div className="wrap">
         <header className="workflow-heading">
-          <h2 id="policy-example-heading"><LocalizedText>{"Try it with your store policies"}</LocalizedText></h2>
-          <p><LocalizedText>{"Ask a question or edit a sample answer."}</LocalizedText></p>
+          <h2 id="policy-example-heading"><LocalizedText>{"Try the live demo"}</LocalizedText></h2>
+          <p><LocalizedText>{"Ask a question and see which sample policy informs the reply."}</LocalizedText></p>
         </header>
         <Demo Workflow={Workflow} store={store}/>
       </div>

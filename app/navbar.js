@@ -44,8 +44,8 @@ const navigation = [
 ];
 
 const featured = {
-  Product: { label: "Live Demo", de: "Live-Demo", hint: "Ask questions and customize sample answers.", deHint: "Stelle Fragen und passe Beispielantworten an.", href: "/demo", Icon: MessageSquare },
-  Solutions: { label: "Test a store policy", de: "Eine Shop-Richtlinie testen", hint: "Edit a sample answer and see the reply change.", deHint: "Eine Beispielantwort ändern und das Ergebnis sehen.", href: "/demo#demo-answers", Icon: SlidersHorizontal },
+  Product: { label: "Live Demo", de: "Live-Demo", hint: "Ask a sample store a question.", deHint: "Stelle einem Beispielshop eine Frage.", href: "/demo", Icon: MessageSquare },
+  Solutions: { label: "Test a store policy", de: "Eine Shop-Richtlinie testen", hint: "See how store policies shape replies.", deHint: "Sieh, wie Shop-Regeln die Antworten bestimmen.", href: "/#policy-example-heading", Icon: SlidersHorizontal },
   Resources: { label: "Join the waitlist", de: "Auf die Warteliste", hint: "Get notified when early access opens.", deHint: "Lass dich benachrichtigen, sobald der Frühzugang startet.", href: "/#waitlist", Icon: Mail },
 };
 
@@ -58,14 +58,7 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const mobileToggle = useRef(null);
 
-  function openAnswerEditor(href) {
-    if (href === "/demo#demo-answers" && window.location.pathname === "/demo") {
-      document.getElementById("demo-answers")?.setAttribute("open", "");
-    }
-  }
-
-  function navigateMobile(href) {
-    openAnswerEditor(href);
+  function navigateMobile() {
     setMobileOpen(false);
   }
   const items = navigation.map(({ title, german: translatedTitle, items }) => ({
@@ -104,17 +97,16 @@ export function Navbar() {
         {items.map(item => item.links ? (
           <details key={item.id} name="mobile-navigation">
             <summary>{item.label}<ChevronDown size={16} aria-hidden="true"/></summary>
-            {(item.id === "product" ? [...item.links, item.featured] : item.links).map(link => <MenuLink key={link.href} href={link.href} onClick={() => navigateMobile(link.href)}><link.Icon size={16} aria-hidden="true"/>{link.label}</MenuLink>)}
+            {(item.id === "product" ? [...item.links, item.featured] : item.links).map(link => <MenuLink key={link.href} href={link.href} onClick={navigateMobile}><link.Icon size={16} aria-hidden="true"/>{link.label}</MenuLink>)}
           </details>
-        ) : <Link key={item.id} href={item.href} onClick={() => navigateMobile(item.href)}>{item.label}</Link>)}
-        <Link className="primary mobile-nav-cta" href="/#waitlist" onClick={() => navigateMobile("/#waitlist")}>
+        ) : <Link key={item.id} href={item.href} onClick={navigateMobile}>{item.label}</Link>)}
+        <Link className="primary mobile-nav-cta" href="/#waitlist" onClick={navigateMobile}>
           {german ? "Frühzugang sichern" : "Get early access"} <ArrowRight size={16} aria-hidden="true"/>
         </Link>
       </nav>
       <DropdownNavigation
         items={items}
         label={german ? "Hauptnavigation" : "Main navigation"}
-        onNavigate={openAnswerEditor}
       />
       <div className="nav-actions">
         {languageControl}

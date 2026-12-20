@@ -65,7 +65,7 @@ export default function IntegrationMap({ onRegister }) {
         </a>
       </div>
       <nav className={styles.links} aria-label={german ? "Demo erkunden" : "Explore the demo"}>
-        <a href="#demo-answers" onClick={() => document.getElementById("demo-answers")?.setAttribute("open", "")}><BookOpen size={16} aria-hidden="true"/>{t("Store policies")}</a>
+        <a href="#returns"><BookOpen size={16} aria-hidden="true"/>{t("Store policies")}</a>
         <a href="#handoff"><MessagesSquare size={16} aria-hidden="true"/>{t("Human handoff")}</a>
         <a href="#getting-started">{german ? "Einrichtung ansehen" : "View setup steps"}<ArrowRight size={16} aria-hidden="true"/></a>
       </nav>
