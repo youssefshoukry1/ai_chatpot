@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { ArrowRight, BookOpen, Bot, CreditCard, Headphones, LayoutDashboard, MessageSquare, FileText } from "lucide-react";
 import { useLandingLanguage } from "./landing-language";
 import { pricingPlans } from "./pricing-plans";
@@ -94,9 +95,36 @@ export default function DashboardPreview({ store }) {
   const { german } = useLandingLanguage();
   const t = (en, de) => german ? de : en;
   const [selected, select] = useState(3);
+  const frame = useRef(null);
+  const [running, setRunning] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [cycle, restart] = useState(0);
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => setRunning(!motion.matches);
+    syncMotion();
+    motion.addEventListener("change", syncMotion);
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisible(entry.intersectionRatio >= 0.3);
+    }, { threshold: 0.3 });
+    observer.observe(frame.current);
+    const syncVisibility = () => {
+      if (document.hidden) {
+        observer.unobserve(frame.current);
+        setVisible(false);
+      } else observer.observe(frame.current);
+    };
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener("change", syncMotion);
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
+  }, []);
   useEffect(() => {
     function sync() {
       const hash = location.hash.slice(1);
+      restart(n => n + 1);
       const index = tabs.findIndex(([id]) => id === hash);
       if (hash === "overview") select(0);
       else if (hash === "order-tracking") select(2);
@@ -113,7 +141,7 @@ export default function DashboardPreview({ store }) {
       <span className={styles.badge}>{t("Interactive preview", "Interaktive Vorschau")}</span>
       <h2 id="dashboard-title">{t("Inside your dashboard", "Ein Blick ins Dashboard")}</h2>
       <p>{t("Explore the planned workspace with sample data. Changes here are for preview only.", "Erkunde das geplante Dashboard mit Beispieldaten. Änderungen gelten nur für diese Vorschau.")}</p>
-      <div className={styles.frame} id="order-tracking">
+      <div className={styles.frame} id="order-tracking" ref={frame}>
       <div className={styles.shell}>
         <div className={styles.side}>
           <strong><MessageSquare size={20}/>Shopreply</strong>
@@ -121,16 +149,26 @@ export default function DashboardPreview({ store }) {
             {tabs.map(([id, Icon, en, de], index) => (
               <button type="button" key={id} id={id} aria-pressed={selected === index} aria-controls="preview-panel" onClick={() => {
                 select(index);
+                restart(n => n + 1);
                 if (tabs.some(([key]) => location.hash === "#" + key) || location.hash === "#order-tracking") {
                   history.replaceState(history.state, "", "#" + id);
                 }
-              }}><Icon size={17}/>{t(en, de)}</button>
+              }}><Icon size={17}/>{t(en, de)}
+                {visible && selected === index && <span key={cycle} aria-hidden="true" className={styles.timer}
+                  style={{ animationPlayState: running ? "running" : "paused" }}
+                  onAnimationEnd={() => select(current => (current + 1) % tabs.length)}/>}
+              </button>
             ))}
           </div>
         </div>
         <div className={styles.main}>
-          <div className={styles.top}><b>{store || t("Sample store", "Beispielshop")}</b><small>{t("Sample data", "Beispieldaten")}</small></div>
-          <div id="preview-panel" className={styles.body} data-billing={Panel === Billing}>
+          <div className={styles.top}><b>{store || t("Sample store", "Beispielshop")}</b><small>{t("Sample data", "Beispieldaten")}</small>
+            <button type="button" className={styles.playback} onClick={() => setRunning(value => !value)}
+              aria-label={running ? t("Pause preview", "Vorschau pausieren") : t("Play preview", "Vorschau starten")}>
+              {running ? <Pause size={15}/> : <Play size={15}/>}
+            </button>
+          </div>
+          <div id="preview-panel" className={styles.body} data-billing={Panel === Billing} onFocus={() => setRunning(false)} onClick={() => setRunning(false)}>
             <h3>{t(tabs[selected][2], tabs[selected][3])}</h3>
             <Panel t={t}/>
           </div>
