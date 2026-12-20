@@ -93,7 +93,7 @@ const panels = [Overview, Builder, Knowledge, Billing];
 export default function DashboardPreview({ store }) {
   const { german } = useLandingLanguage();
   const t = (en, de) => german ? de : en;
-  const [selected, select] = useState(0);
+  const [selected, select] = useState(3);
   useEffect(() => {
     function sync() {
       const hash = location.hash.slice(1);
@@ -110,9 +110,11 @@ export default function DashboardPreview({ store }) {
 
   return (
     <section id="overview" className={styles.preview} aria-labelledby="dashboard-title">
+      <span className={styles.badge}>{t("Interactive preview", "Interaktive Vorschau")}</span>
       <h2 id="dashboard-title">{t("Inside your dashboard", "Ein Blick ins Dashboard")}</h2>
       <p>{t("Explore the planned workspace with sample data. Changes here are for preview only.", "Erkunde das geplante Dashboard mit Beispieldaten. Änderungen gelten nur für diese Vorschau.")}</p>
-      <div className={styles.shell} id="order-tracking">
+      <div className={styles.frame} id="order-tracking">
+      <div className={styles.shell}>
         <div className={styles.side}>
           <strong><MessageSquare size={20}/>Shopreply</strong>
           <div className={styles.tabs} role="group" aria-label={t("Dashboard preview", "Dashboard-Vorschau")}>
@@ -128,11 +130,12 @@ export default function DashboardPreview({ store }) {
         </div>
         <div className={styles.main}>
           <div className={styles.top}><b>{store || t("Sample store", "Beispielshop")}</b><small>{t("Sample data", "Beispieldaten")}</small></div>
-          <div id="preview-panel" className={styles.body}>
+          <div id="preview-panel" className={styles.body} data-billing={Panel === Billing}>
             <h3>{t(tabs[selected][2], tabs[selected][3])}</h3>
             <Panel t={t}/>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

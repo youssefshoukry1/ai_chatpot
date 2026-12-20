@@ -1,146 +1,105 @@
 ﻿"use client";
 
-import { useRef, useState } from "react";
-import { Check, ChevronRight, CircleHelp, ChartColumn, ExternalLink, House, Layers, MessageSquare, Package, Settings, Store, Tag, Users } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { BookOpen, Check, MessageSquare, SlidersHorizontal, Store } from "lucide-react";
 import { useLandingLanguage } from "./landing-language";
 import styles from "./getting-started.module.css";
 
-const steps = [
-  {
-    title: ["Connect your store", "Shop verbinden"],
-    copy: ["Choose your platform and link your storefront to Shopreply.", "Wähle deine Plattform und verbinde deinen Shop mit Shopreply."],
-  },
-  {
-    title: ["Add your store policies", "Richtlinien hinzufügen"],
-    copy: ["Set delivery times, shipping costs and return windows for your store.", "Lege Lieferzeiten, Versandkosten und Rückgabefristen fest."],
-  },
-  {
-    title: ["Customize your assistant", "Assistenten anpassen"],
-    copy: ["Choose a tone and language for your replies.", "Wähle Ton und Sprache für die Antworten."],
-  },
-  {
-    title: ["Go live", "Live gehen"],
-    copy: ["Preview the chat on your storefront, then make it available to shoppers.", "Prüfe die Chat-Vorschau in deinem Shop und schalte den Chat für deine Kunden frei."],
-  },
-];
-
-const menu = [
-  [House, "Overview", "Übersicht"],
-  [Store, "Integrations", "Integrationen"],
-  [MessageSquare, "Assistant", "Assistent"],
-  [Layers, "Policies", "Richtlinien"],
-  [ChartColumn, "Analytics", "Analysen"],
-  [Settings, "Settings", "Einstellungen"],
-  [CircleHelp, "Help", "Hilfe"],
-];
-
-function Preview({ active, lang, previewRef, store }) {
-  const t = (en, de) => lang ? de : en;
-  const showChat = active === 3;
-  const page = [1, 3, 2, 2][active];
-  const [Icon, en, de] = menu[page];
-  const title = active ? steps[active].title[lang] : t("Shopify integration", "Shopify-Integration");
-  const values = [
-    ["428", "12", "Shopify Basic"],
-    [t("3–5 days", "3–5 Tage"), "€4.90", t("30 days", "30 Tage")],
-    ["Shopreply", t("Friendly", "Freundlich"), "EN / DE"],
-  ][active];
-  const labels = [
-    [t("Products", "Produkte"), t("Collections", "Kollektionen"), t("Store plan", "Shop-Tarif")],
-    [t("Delivery", "Lieferzeit"), t("Shipping", "Versand"), t("Returns", "Retouren")],
-    [t("Name", "Name"), t("Tone", "Ton"), t("Languages", "Sprachen")],
-  ][active];
-  return (
-    <div ref={previewRef} className={styles.preview}>
-      <div className={styles.side} aria-hidden="true">
-        <strong><MessageSquare/>Shopreply</strong>
-        {menu.map(([Item, label, translation], i) => (
-          <span key={label} data-active={page === i}><Item/>{t(label, translation)}</span>
-        ))}
-      </div>
-      <div className={styles.main}>
-        <div className={styles.crumb}>{t(en, de)} <ChevronRight/> <b>{showChat ? t("Chat preview", "Chat-Vorschau") : active ? "Shopreply" : "Shopify"}</b></div>
-        <div className={styles.heading}>
-          {active ? <Icon/> : <i className={styles.logo}/>}
-          <div><strong>{title}</strong>{active ? steps[active].copy[lang] : t("Planned connection for your storefront.", "Geplante Anbindung für deinen Shop.")}</div>
-          <span>●　{[t("Preview", "Vorschau"), t("Saved", "Gespeichert"), t("Ready", "Bereit"), t("Preview", "Vorschau")][active]}</span>
-        </div>
-        {showChat ? (
-          <div className={styles.chat}>
-            <div className={styles.chatHeader}>
-              <MessageSquare/>
-              <div><strong>{t("Store assistant", "Shop-Assistent")}</strong>
-                <span>{store || "mystorebrand.myshopify.com"}</span>
-              </div>
-            </div>
-            <div className={styles.messages}>
-              <span>{t("Hi! How can I help you today?", "Hallo! Wie kann ich dir helfen?")}</span>
-              <span className={styles.shopper}>{t("How long do I have to return my shirt?", "Wie lange kann ich mein T-Shirt zurückgeben?")}</span>
-              <span>{t("You have 30 days to return it. Would you like the return instructions?", "Du hast 30 Tage Zeit. Soll ich dir erklären, wie die Rückgabe funktioniert?")}</span>
-            </div>
-          </div>
-        ) : <div className={styles.store}>
-          <div className={styles.product}/>
-          <div>
-            <strong>{t("Link Storefront", "Shop verknüpfen")}</strong>
-            <span>{store || "mystorebrand.myshopify.com"} <ExternalLink/></span>
-            <i className={styles.logo}/> Shopify
-          </div>
-          <div className={styles.details}>
-            <b>{active ? t(en, de) : t("Store details", "Shop-Details")}</b>
-            {[Package, Tag, Users].map((Symbol, i) => <div key={i}><Symbol/>{labels[i]}<span>{values[i]}</span></div>)}
-          </div>
-        </div>}
-        <div className={styles.progress}>
-          <div><strong>{t("Setup progress", "Fortschritt")}</strong>{active + 1} {t("of 4 completed", "von 4 erledigt")}</div>
-          <div className={styles.track}><i style={{width: (active + 1) * 25 + "%"}}/></div>
-          {!showChat && steps.map((step, i) => (
-            <div className={styles.row} key={step.title[0]} data-done={i <= active}>
-              <i>{i <= active && <Check/>}</i>
-              <span>{step.title[lang]}</span>
-              <small>{i <= active ? t("Completed", "Erledigt") : t("Not started", "Offen")}</small>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function GettingStarted({ store }) {
   const { german } = useLandingLanguage();
-  const lang = german ? 1 : 0;
+  const t = (en, de) => german ? de : en;
+  const domain = store || "mystorebrand.myshopify.com";
   const [active, setActive] = useState(0);
-  const previewRef = useRef(null);
+  const list = useRef(null);
 
-  function showStep(index) {
-    setActive(index);
-    requestAnimationFrame(() => {
-      const preview = previewRef.current;
-      if (!preview || !getComputedStyle(preview).getPropertyValue("--stacked-preview")) return;
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      preview.scrollIntoView({ block: "nearest", behavior: reduced ? "instant" : "smooth" });
-    });
-  }
+  useEffect(() => {
+    const root = list.current;
+    function update() {
+      if (getComputedStyle(root).display !== "grid") return;
+      const middle = window.innerHeight / 2 + 32;
+      const { top, height } = root.getBoundingClientRect();
+      const count = root.childElementCount;
+      const index = Math.floor((middle - top) / height * count);
+      setActive(Math.max(0, Math.min(count - 1, index)));
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(root);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  const steps = [
+    {
+      title: t("Connect your store", "Shop verbinden"),
+      copy: t("Choose your storefront so your assistant knows which shop it represents.", "Wähle den Shop aus, für den dein Assistent antworten soll."),
+      icon: Store, label: t("Storefront", "Shop"),
+      rows: [[t("Platform", "Plattform"), "Shopify"], [t("Store address", "Shop-Adresse"), domain], [t("Assistant name", "Name des Assistenten"), t("Store assistant", "Shop-Assistent")]],
+    },
+    {
+      title: t("Add your store policies", "Shop-Regeln hinzufügen"),
+      copy: t("Describe which products can be gift-wrapped and how shoppers can request it.", "Lege fest, welche Artikel als Geschenk verpackt werden können und wie Kunden die Option auswählen."),
+      icon: BookOpen, label: t("Gift wrapping", "Geschenkverpackung"),
+      rows: [[t("Eligible items", "Geeignete Artikel"), t("Clothing", "Kleidung")], [t("Gift message", "Grußkarte"), t("Included", "Inklusive")], [t("Where to select", "Auswahl"), t("In the cart", "Im Warenkorb")]],
+    },
+    {
+      title: t("Customize your assistant", "Assistenten anpassen"),
+      copy: t("Pick a language and tone, then write the first message shoppers see when they open the chat.", "Wähle Sprache und Ton und schreibe die erste Nachricht, die deine Kunden im Chat sehen."),
+      icon: SlidersHorizontal, label: t("Chat settings", "Chat-Einstellungen"),
+      rows: [[t("Language", "Sprache"), t("English", "Deutsch")], [t("Tone", "Ton"), t("Friendly", "Freundlich")], [t("Greeting", "Begrüßung"), t("Welcome! What can I help you find?", "Willkommen! Was suchst du heute?")]],
+    },
+    {
+      title: t("Review your chat and go live", "Chat prüfen und veröffentlichen"),
+      copy: t("Try a sample question and check that the reply matches your gift options before launch.", "Teste vor dem Start, ob die Antwort zu deinen Geschenkoptionen passt."),
+      icon: MessageSquare, label: t("Chat preview", "Chat-Vorschau"),
+    },
+  ];
+
   return (
     <section className={styles.section} aria-labelledby="getting-started">
-      <div className={styles.layout}>
-        <div className={styles.copy}>
-          <h2 id="getting-started">{german ? "So startest du mit Shopreply" : "How to get started"}</h2>
-          <p>{german ? "So ist die Einrichtung geplant. Verbinde deinen Shop, lege deine Regeln fest und prüfe den Chat vor dem Start." : "Preview the planned setup, from connecting your storefront to reviewing the chat before launch."}</p>
-          <ol className={styles.steps}>
-            {steps.map((step, i) => (
-              <li key={step.title[0]}>
-                <button type="button" aria-pressed={i === active} onClick={() => showStep(i)}>
-                  <span>0{i + 1}</span>
-                  <span><strong>{step.title[lang]}</strong>{step.copy[lang]}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <Preview active={active} lang={lang} previewRef={previewRef} store={store}/>
-      </div>
+      <h2 id="getting-started">{t("How to get started", "So startest du mit Shopreply")}</h2>
+      <p className={styles.intro}>{t("Follow a sample store through the planned chatbot setup.", "So könnte die Einrichtung des Chatbots in einem Beispielshop aussehen.")}</p>
+      <ol className={styles.walkthrough} ref={list}>
+        {steps.map(({ title, copy, icon: Icon, label, rows }, index) => (
+          <li key={index} data-current={active === index}>
+            <div className={styles.step}>
+              <span>0{index + 1}<b> / 04</b></span>
+              <h3>{title}</h3>
+              <p>{copy}</p>
+            </div>
+            <div className={styles.dashboard}>
+              <div className={styles.bar}>
+                <strong><MessageSquare aria-hidden="true"/>Shopreply</strong>
+                <div className={styles.currentStep} aria-hidden="true">
+                  <span>0{index + 1} / 04</span>
+                  {title}
+                </div>
+                <small>{t("Sample data", "Beispieldaten")}</small>
+              </div>
+              <div className={styles.stage}>
+                <div className={styles.chat}>
+                  <div className={styles.header}>
+                    <Icon aria-hidden="true"/>
+                    <div><strong>{label}</strong>{index !== 0 && <span>{domain}</span>}</div>
+                  </div>
+                  {rows ? <dl className={styles.fields}>
+                    {rows.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}<Check aria-hidden="true"/></dd></div>)}
+                  </dl> : <div className={styles.messages}>
+                    <p>{steps[2].rows[2][1]}</p>
+                    <p className={styles.shopper}>{t("Can you gift-wrap a sweater and add a note?", "Könnt ihr einen Pullover als Geschenk verpacken und eine Karte beilegen?")}</p>
+                    <p>{t("Yes! Choose gift wrapping in your cart and enter your message. We will include it with the sweater.", "Ja! Wähle im Warenkorb die Geschenkverpackung und gib deinen Grußtext ein. Wir legen die Karte zum Pullover.")}</p>
+                  </div>}
+                </div>
+                {!rows && <div className={styles.source}><BookOpen aria-hidden="true"/>{t("Based on your gift options", "Basierend auf deinen Geschenkoptionen")}</div>}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

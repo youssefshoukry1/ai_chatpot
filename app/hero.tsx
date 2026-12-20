@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Globe } from "lucide-react";
+import { ArrowRight, CircleCheck, Globe } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useLandingLanguage } from "./landing-language";
 
@@ -44,6 +44,10 @@ export default function Hero({ onPreview }: { onPreview: (host: string) => void 
               <span className="ih-h1-acc">{german ? "für deinen Onlineshop." : "for your online store."}</span>
             </h1>
             <p className="ih-lede">{german ? "Shopreply beantwortet häufige Fragen und verweist bei Sonderfällen auf dein Team." : "Shopreply answers routine questions and directs shoppers to your team for exceptions."}</p>
+            <ul className="hero-demo-benefits">
+              <li><CircleCheck aria-hidden="true"/>{german ? "Demo ohne Anmeldung" : "No sign-up required"}</li>
+              <li><CircleCheck aria-hidden="true"/>{german ? "Beispielantworten anpassen" : "Customize sample answers"}</li>
+            </ul>
             <form className="store-entry" onSubmit={startDemo}>
               <label>
                 <Globe size={18} aria-hidden="true"/>
