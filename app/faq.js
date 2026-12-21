@@ -36,14 +36,18 @@ const questions = [
   },
 ];
 
-export default function FAQ() {
+export default function FAQ({
+  items = questions,
+  subtitle = "Questions about the demo, beta access and privacy.",
+  defaultOpenId = "platform-integrations",
+}) {
   return (
     <div id="faq" className="faq-section">
       <FaqLiquidAccordion
-        items={questions}
+        items={items}
         title="Frequently asked questions"
-        subtitle="Questions about the demo, beta access and privacy."
-        defaultOpenId="platform-integrations"
+        subtitle={subtitle}
+        defaultOpenId={defaultOpenId}
       />
     </div>
   );

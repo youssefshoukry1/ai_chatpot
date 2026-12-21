@@ -1,0 +1,64 @@
+﻿.page { width:min(1140px,92%); margin:auto; color:#151515; font:16px/1.5 Arial,sans-serif; overflow-wrap:anywhere; }
+.page :is(h1,h2,h3) { font-family:inherit; font-weight:700; line-height:1.1; letter-spacing:-.04em; }
+.intro { text-align:center; padding:clamp(36px,4vw,64px) 0 36px; text-wrap:balance; }
+.intro a,.caption,.top,.source,.route,.meta,.queue button,.privacy,.switch,.privacy nav { display:flex; align-items:center; gap:10px; }
+.intro a,.caption { justify-content:center; font-size:14px; color:#575757; }
+.intro h1 { font-size:clamp(36px,4.7vw,68px); margin:16px auto; max-width:24ch; }
+.intro p,.case p { color:#555; font-size:clamp(16px,1.3vw,19px); max-width:68ch; margin:auto; }
+.console { display:grid; grid-template-columns:32% 1fr; background:#151515; border-radius:20px; padding:8px; scroll-margin-top:95px; }
+.queue { color:#fff; padding:20px; }
+.top { font-weight:600; font-size:18px; padding:0 10px; }
+.queue h2 { font-size:11px; text-transform:uppercase; letter-spacing:.1em; margin:24px 10px 8px; color:#b4b4b4; }
+.page button { cursor:pointer; border:none; background:transparent; color:inherit; font:inherit; }
+.queue button { padding:11px; width:100%; text-align:left; border-radius:8px; }
+.queue button:hover { background:#282828; }
+.queue button[aria-pressed=true] { background:#fff; color:#111; font-weight:600; }
+.page svg { flex:none; }
+.queue button svg:last-child { margin-left:auto; opacity:0; }
+.queue button[aria-pressed=true] svg:last-child { opacity:1; }
+.file { padding:clamp(22px,3vw,42px); background:white; border-radius:14px; display:flex; flex-direction:column; }
+.meta { justify-content:space-between; font-size:14px; color:#555; }
+.meta b { color:#111; background:#eee; border-radius:20px; padding:5px 12px; white-space:nowrap; }
+.file h2 { font-size:clamp(24px,2.3vw,34px); margin:24px 0; text-wrap:balance; }
+.file h3 { font-size:16px; margin-bottom:7px; letter-spacing:-.015em; }
+.file p { color:#424242; }
+.source { font-size:14px; color:#666; margin:14px 0 24px; }
+.route { margin-top:auto; border-top:1px solid #ddd; padding-top:18px; gap:16px; }
+.route p { font-size:15px; margin-top:3px; }
+.caption { margin:16px 0; }
+.case { display:grid; grid-template-columns:1fr 1fr; gap:7%; padding:clamp(48px,6vw,90px) 0; align-items:center; }
+.case h2 { font-size:clamp(30px,3vw,44px); margin-bottom:16px; text-wrap:balance; }
+.switch { margin-top:20px; background:#eee; border-radius:10px; padding:4px; width:fit-content; gap:2px; }
+.switch button { font-size:15px; padding:10px 14px; border-radius:7px; }
+.switch button[aria-pressed=true] { background:#151515; color:white; }
+.case ol { list-style:none; padding:0; margin:0; counter-reset:route; }
+.case li { counter-increment:route; display:flex; align-items:center; gap:18px; padding:18px 0; border-bottom:1px solid #ddd; }
+.case li::before { content:counter(route,decimal-leading-zero); font-weight:600; background:#f4f4f4; padding:9px; border-radius:50%; }
+.privacy { background:#141414; color:white; padding:clamp(22px,4vw,50px); border-radius:16px; gap:24px; align-items:start; margin-bottom:48px; }
+.privacy h2 { font-size:28px; }
+.privacy p { color:#ccc; max-width:60ch; margin:12px 0; }
+.privacy nav { flex-wrap:wrap; gap:8px 18px; font-size:14px; text-decoration:underline; text-underline-offset:4px; }
+.actions { margin-left:auto; text-align:center; display:grid; flex:none; gap:14px; }
+.actions a:first-child { background:white; color:#111; padding:12px 18px; border-radius:8px; font-weight:600; }
+@media(max-width:900px) {
+  .queue { padding:10px; }
+  .queue button svg:last-child { display:none; }
+  .case,.console { grid-template-columns:1fr; gap:20px; }
+  .queue { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .top { grid-column:1/-1; justify-content:center; }
+  .queue h2 { margin:10px 5px; }
+  .queue button { font-size:14px; padding:9px 5px; gap:6px; }
+  .console { gap:0; }
+  .privacy { flex-direction:column; }
+  .actions { margin:0; }
+}
+@media(max-width:500px) {
+  .queue button svg { display:none; }
+  .queue button { font-size:13px; min-height:40px; }
+  .queue { padding:8px 2px; }
+  .meta,.caption { font-size:12px; }
+  .file { padding:16px; }
+  .file h2 { margin:16px 0; }
+  .switch button { padding:9px; font-size:14px; }
+}
+
