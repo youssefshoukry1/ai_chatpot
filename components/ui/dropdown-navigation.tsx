@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, ChevronDown, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 
 type DropdownLink = {
@@ -17,6 +17,7 @@ type DropdownLink = {
 type NavigationItem = {
   id: string;
   label: string;
+  renderMenu?: (close: () => void) => ReactNode;
 } & (
   | { href: string; links?: never; featured?: never }
   | { href?: never; links: DropdownLink[]; featured?: DropdownLink }
@@ -124,7 +125,10 @@ export function DropdownNavigation({ items, label, rtl, onNavigate }: Props) {
                     exit={{ opacity: 0, y: reduced ? 0 : -4, pointerEvents: "none" }}
                     transition={transition}
                   >
-                    <motion.div className="dropdown-navigation-panel" layoutId={reduced ? undefined : id + "-panel"} transition={transition}>
+                    {item.renderMenu ? item.renderMenu(() => {
+                      setOpen(null);
+                      setHovered(null);
+                    }) : <motion.div className="dropdown-navigation-panel" layoutId={reduced ? undefined : id + "-panel"} transition={transition}>
                       <div className="dropdown-navigation-main">
                         <p className="dropdown-navigation-caption">{item.label}</p>
                       <ul>
@@ -154,7 +158,7 @@ export function DropdownNavigation({ items, label, rtl, onNavigate }: Props) {
                           <ArrowUpRight size={17} aria-hidden="true"/>
                         </Link>
                       )}
-                    </motion.div>
+                    </motion.div>}
                   </motion.div>
                 )}
               </AnimatePresence>

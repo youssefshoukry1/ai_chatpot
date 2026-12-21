@@ -1,4 +1,4 @@
-@import "tailwindcss" theme(layer(theme)) source(none);
+﻿@import "tailwindcss" theme(layer(theme)) source(none);
 @source "./";
 @source "../components";
 
@@ -1137,8 +1137,7 @@ footer { padding-block: 22px; }
   text-align: center;
   color: #fafafa;
 }
-.signup-kicker { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid #505050; border-radius: 999px; background: #2c2c2c; color: #e0e0e0; font-size: .73rem; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; }
-.signup-panel h2 { margin-top: 20px; font: 730 clamp(27px, 3.2vw, 37px)/1.14 Arial, sans-serif; letter-spacing: -.035em; }
+.signup-panel h2 { margin-top: 0; font: 730 clamp(27px, 3.2vw, 37px)/1.14 Arial, sans-serif; letter-spacing: -.035em; }
 .signup-lede { max-width: 57ch; margin: 13px auto 0; color: #c4c4c4; font-size: clamp(.94rem, 1.6vw, 1.05rem); }
 .signup-form { width: min(100%, 550px); margin: 28px auto 0; }
 .signup-fields { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 12px; }
@@ -1446,7 +1445,11 @@ body { font-family: Arial, Helvetica, sans-serif; }
 .support-handoff { background-color: #f7f7f7; border-color: #e5e5e5; }
 .workflow-row { background: #1b1b1b; border-color: #3a3a3a; }
 .workflow-visual, .workflow-chat { background: #292929; }
-.signup-panel { background: #161616; border-color: #303030; box-shadow: none; }
+.signup-panel { background: #101010; border-color: #303030; box-shadow: none; position: relative; isolation: isolate; container-type: inline-size; }
+.signup-panel .hero-waves { z-index: -1; border-radius: inherit; }
+.signup-demo { margin-top: 24px; }
+.signup-demo a { display: inline-flex; gap: 6px; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+.signup-demo .hero-demo-benefits { margin-block: 14px 0; }
 .signup-form .signup-button { background: #fff; border-color: #fff; color: #111; }
 .signup-form .signup-button:hover { background: #e8e8e8; }
 
@@ -1583,4 +1586,53 @@ body { font-family: Arial, Helvetica, sans-serif; }
 .shopreply-hero { border-bottom: 1px solid #292929; }
 @container (max-width: 480px) {
   .store-entry { flex-direction: column; gap: 4px; }
+}
+
+/* Shopreply navigation */
+.site-header { background: #101010; border-color: transparent; backdrop-filter: none; }
+.site-header .nav > .brand, .site-header .dropdown-navigation-trigger, .site-header .nav-locale { color: #fff; }
+.site-header .nav > .brand .brand-icon { color: #101010; background: white; }
+.site-header .dropdown-navigation-highlight { background: #292929; }
+.site-header .dropdown-navigation-trigger { font-size: clamp(15px, 1.22vw, 17px); font-weight: 600; }
+.site-header .nav-actions { gap: 18px; }
+.site-header .nav-actions .primary, .site-header .mobile-nav-panel .mobile-nav-cta {
+  background: #111;
+  border: 0;
+  color: white;
+  border-radius: 5px;
+  font-weight: 700;
+  min-height: 44px;
+  padding-inline: 20px;
+}
+.site-header .nav-actions .primary { background: white; color: #101010; }
+.site-header .nav-actions .primary:hover { background: #e8e8e8; }
+.site-header .mobile-nav-panel .mobile-nav-cta:hover { background: #333; }
+.nav-locale { display: inline-flex; align-items: center; gap: 6px; padding: 10px 4px; color: #111; font-size: 16px; font-weight: 600; border: 0; background: transparent; cursor: pointer; }
+.site-header .nav :is(.nav-locale, .dropdown-navigation-trigger, .brand, .nav-actions .primary, .mobile-nav-toggle):focus-visible { outline: 2px solid white; outline-offset: 3px; }
+@media (min-width: 1161px) {
+  .site-header .nav { min-height: 78px; width: min(max(84%, 1050px), 1440px); column-gap: 22px; }
+  .site-header .nav-links { justify-self: start; }
+}
+@media (min-width: 761px) {
+  .shopreply-open-hero.ih-root { min-height: calc(100dvh - 80px); }
+}
+@media (min-width: 761px) and (max-width: 1160px) {
+  .site-header .nav { grid-template-columns: max-content 1fr max-content; min-height: 78px; padding: 0; width: calc(100% - 32px); }
+  .site-header .nav .dropdown-navigation { grid-area: 1 / 2; }
+  .site-header .dropdown-navigation-trigger { font-size: 13px; padding-inline: 5px; }
+  .site-header .nav > .brand { font-size: 20px; }
+  .site-header .nav-actions { gap: 8px; }
+  .site-header .nav-actions .primary { padding-inline: 10px; font-size: 13px; }
+}
+@media (min-width: 761px) and (max-width: 920px) {
+  .site-header .nav { column-gap: 6px; }
+  .site-header .nav > .brand { font-size: 18px; }
+  .site-header .nav > .brand .brand-icon { display: none; }
+  .site-header .dropdown-navigation-trigger { padding-inline: 3px; gap: 3px; }
+  .site-header .nav-actions .primary { padding-inline: 7px; font-size: 12px; }
+  .site-header .nav-locale svg { display: none; }
+}
+@media (max-width: 760px) {
+  .site-header .mobile-nav-toggle { background: #202020; border-color: #444; color: white; }
+  .site-header .mobile-nav-panel:not([hidden]) { background: white; margin: 0 -16px; padding: 10px 16px 18px; }
 }

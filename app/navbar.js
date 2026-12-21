@@ -1,10 +1,11 @@
-"use client";
+﻿"use client";
 
 import { ArrowRight, BookOpen, ChevronDown, Globe, Headphones, Mail, Menu, MessageSquare, PackageSearch, RotateCcw, ShieldCheck, SlidersHorizontal, Truck, X } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { DropdownNavigation, MenuLink } from "../components/ui/dropdown-navigation";
 import { useLandingLanguage } from "./landing-language";
+import { SolutionMenu } from "./solutions/solution-menu";
 
 export function Brand() {
   return (
@@ -17,7 +18,7 @@ export function Brand() {
 
 const navigation = [
   {
-    title: "Product", german: "Produkt",
+    title: "Platform", german: "Plattform",
     items: [
       { label: "Product Overview", de: "Produktübersicht", hint: "Explore the support preview", deHint: "Support-Vorschau entdecken", href: "/#overview", Icon: BookOpen },
       { label: "Integrations", de: "Integrationen", hint: "See planned connections", deHint: "Geplante Anbindungen ansehen", href: "/#integrations", Icon: Mail },
@@ -34,6 +35,13 @@ const navigation = [
     ],
   },
   {
+    title: "Why Shopreply", german: "Warum Shopreply",
+    items: [
+      { label: "Use Cases", de: "Anwendungsfälle", hint: "Explore support for your industry", deHint: "Kundenservice für deine Branche", href: "/customers", Icon: PackageSearch },
+      { label: "How it works", de: "So funktioniert es", hint: "See how Shopreply uses store policies", deHint: "So nutzt Shopreply deine Shop-Regeln", href: "/product", Icon: BookOpen },
+    ],
+  },
+  {
     title: "Resources", german: "Ressourcen",
     items: [
       { label: "Getting Started", de: "Erste Schritte", hint: "Preview the four setup steps", deHint: "Die vier Schritte zur Einrichtung ansehen", href: "/#getting-started", Icon: BookOpen },
@@ -44,8 +52,9 @@ const navigation = [
 ];
 
 const featured = {
-  Product: { label: "Live Demo", de: "Live-Demo", hint: "Ask a sample store a question.", deHint: "Stelle einem Beispielshop eine Frage.", href: "/demo", Icon: MessageSquare },
+  Platform: { label: "Live Demo", de: "Live-Demo", hint: "Ask a sample store a question.", deHint: "Stelle einem Beispielshop eine Frage.", href: "/demo", Icon: MessageSquare },
   Solutions: { label: "Test a store policy", de: "Eine Shop-Richtlinie testen", hint: "See how store policies shape replies.", deHint: "Sieh, wie Shop-Regeln die Antworten bestimmen.", href: "/#policy-example-heading", Icon: SlidersHorizontal },
+  "Why Shopreply": { label: "Get early access", de: "Frühzugang sichern", hint: "Join the Shopreply waitlist.", deHint: "Trag dich in die Warteliste ein.", href: "/#waitlist", Icon: Mail },
   Resources: { label: "Join the waitlist", de: "Auf die Warteliste", hint: "Get notified when early access opens.", deHint: "Lass dich benachrichtigen, sobald der Frühzugang startet.", href: "/#waitlist", Icon: Mail },
 };
 
@@ -61,23 +70,24 @@ export function Navbar() {
   function navigateMobile() {
     setMobileOpen(false);
   }
-  const items = navigation.map(({ title, german: translatedTitle, items }) => ({
-    id: title.toLowerCase(),
-    label: german ? translatedTitle : title,
-    links: items.map(item => localizeLink(item, german)),
-    featured: localizeLink(featured[title], german),
-  }));
+  const items = navigation.map(({ title, german: translatedTitle, items }) => {
+    const links = items.map(item => localizeLink(item, german));
+    return {
+      id: title.toLowerCase().replaceAll(" ", "-"),
+      label: german ? translatedTitle : title,
+      links,
+      featured: localizeLink(featured[title], german),
+      renderMenu: title === "Solutions" ? close => <SolutionMenu storeLinks={links} close={close}/> : undefined,
+    };
+  });
   items.push(
-    { id: "customers", label: german ? "Anwendungsfälle" : "Use Cases", href: "/customers" },
     { id: "pricing", label: german ? "Preise" : "Pricing", href: "/pricing" },
   );
   const languageControl = (
-<div className="nav-language" role="group" aria-label={german ? "Sprache" : "Language"}>
-          <Globe size={15} aria-hidden="true"/>
-          <button type="button" aria-label="English" aria-pressed={!german} onClick={() => setGerman(false)}>EN</button>
-          <span aria-hidden="true">/</span>
-          <button type="button" aria-label="Deutsch" aria-pressed={german} onClick={() => setGerman(true)}>DE</button>
-        </div>
+    <button className="nav-locale" type="button" onClick={() => setGerman(!german)}
+      aria-label={german ? "Zu Englisch wechseln" : "Switch to German"}>
+      <Globe size={16} aria-hidden="true"/>{german ? "DE" : "EN"}
+    </button>
   );
   return <header className="site-header sticky top-0" lang={german ? "de" : "en"} onKeyDown={event => {
     if (event.key === "Escape" && mobileOpen) {
@@ -97,11 +107,11 @@ export function Navbar() {
         {items.map(item => item.links ? (
           <details key={item.id} name="mobile-navigation">
             <summary>{item.label}<ChevronDown size={16} aria-hidden="true"/></summary>
-            {(item.id === "product" ? [...item.links, item.featured] : item.links).map(link => <MenuLink key={link.href} href={link.href} onClick={navigateMobile}><link.Icon size={16} aria-hidden="true"/>{link.label}</MenuLink>)}
+            {item.renderMenu ? item.renderMenu(navigateMobile) : [...item.links, item.featured].map(link => <MenuLink key={link.href} href={link.href} onClick={navigateMobile}><link.Icon size={16} aria-hidden="true"/>{link.label}</MenuLink>)}
           </details>
         ) : <Link key={item.id} href={item.href} onClick={navigateMobile}>{item.label}</Link>)}
-        <Link className="primary mobile-nav-cta" href="/#waitlist" onClick={navigateMobile}>
-          {german ? "Frühzugang sichern" : "Get early access"} <ArrowRight size={16} aria-hidden="true"/>
+        <Link className="primary mobile-nav-cta" href="/#handoff" onClick={navigateMobile}>
+          {german ? "KI-Agent erstellen" : "Create AI agent"} <ArrowRight size={16} aria-hidden="true"/>
         </Link>
       </nav>
       <DropdownNavigation
@@ -109,10 +119,8 @@ export function Navbar() {
         label={german ? "Hauptnavigation" : "Main navigation"}
       />
       <div className="nav-actions">
+        <Link className="primary" href="/#handoff">{german ? "KI-Agent erstellen" : "Create AI agent"}</Link>
         {languageControl}
-        <button className="nav-sign-in text-neutral-700 hover:text-black" type="button" disabled>{german ? "Anmelden" : "Sign in"}</button>
-        <Link className="outline nav-demo" href="/#demo">{german ? "Demo ansehen" : "Get a demo"}</Link>
-        <Link className="primary" href="/#waitlist">{german ? "Frühzugang sichern" : "Get early access"} <ArrowRight size={15} aria-hidden="true"/></Link>
       </div>
     </div>
   </header>;

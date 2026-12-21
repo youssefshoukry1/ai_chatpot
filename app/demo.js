@@ -1,6 +1,7 @@
 "use client";
 
 import { LocalizedText, useLandingLanguage } from "./landing-language";
+import { HeroWaves, DemoBenefits } from "./demo-visuals";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { pricingPlans } from "./pricing-plans";
 import { platformNames } from "./waitlist-platforms";
@@ -102,10 +103,14 @@ export function Waitlist({ platform = null, onClearPlatform = undefined, inline 
   return (
     <section id="waitlist" className="signup-section" aria-labelledby="waitlist-heading">
       <div className="signup-panel">
-        <p className="signup-kicker"><Sparkles size={13} aria-hidden="true"/> <LocalizedText>{"Early Access Beta"}</LocalizedText></p>
+        <HeroWaves/>
         <h2 id="waitlist-heading">{german ? "Gemeinsam mit Shopbetreibern entwickeln" : "Built with store owners"}</h2>
         <p className="signup-lede">{german ? "Was kostet dein Team Zeit? Was möchtest du selbst entscheiden? In der geplanten Beta soll dein Feedback unsere nächsten Schritte mitbestimmen. Trag dich bei Interesse auf die Warteliste ein." : "What slows your team down? Which decisions do you want to keep? We’re planning a beta to learn from store owners and use their feedback to decide what to build next. Join the waitlist to express interest."}</p>
         {form}
+        <div className="signup-demo">
+          <a href="/demo">{german ? "Live-Demo ausprobieren" : "Try the live demo"} <ArrowRight size={15} aria-hidden="true"/></a>
+          <DemoBenefits/>
+        </div>
       </div>
     </section>
   );
