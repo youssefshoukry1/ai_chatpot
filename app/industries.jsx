@@ -7,6 +7,7 @@ import styles from "./industries.module.css";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import StoreIllustration from "./store-illustration";
+import { industries } from "./solutions/store-links";
 
 const examples = [
   ["fashion", "ink", "Fashion & Apparel", "Mode & Bekleidung", "Can I exchange a sale item for a different size?", "Kann ich reduzierte Ware gegen eine andere Größe tauschen?", "Explain which sale items qualify for a size exchange.", "Die Umtauschregeln für reduzierte Artikel erklären."],
@@ -56,7 +57,7 @@ export default function Industries() {
         {examples.map(([slug, , en, de]) => {
           const [Icon, subtitle, translation] = cards[slug];
           return (
-            <Link key={slug} href={"/customers?industry=" + slug} className={styles.card}>
+            <Link key={slug} href={industries.find(item => item.slug === slug)?.href ?? "/customers?industry=" + slug} className={styles.card}>
               <span className={styles.icons} aria-hidden="true">
                 <ArrowUpRight size={16}/>
                 <Icon size={22}/>

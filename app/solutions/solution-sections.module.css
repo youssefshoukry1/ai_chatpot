@@ -1,0 +1,28 @@
+.workspace { background:#fafafa; }
+.workspace figure { background:#ededed; }
+.flow { background:#101010; color:white; }
+.wrap { width:min(1180px,92%); margin:auto; padding-block:clamp(42px,5vw,80px); font:16px/1.55 Arial,sans-serif; overflow-wrap:anywhere; }
+.wrap h2 { font:700 clamp(29px,3vw,44px)/1.1 Arial,sans-serif; letter-spacing:-.045em; margin:0 0 32px; text-wrap:balance; }
+.flow ol,.links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:0; padding:0; list-style:none; }
+.flow ol { gap:5%; }
+.flow li div { display:flex; align-items:center; gap:12px; font-size:13px; color:#bbb; }
+.flow li div::after { content:""; flex:1; height:1px; background:#494949; transform-origin:left; }
+.flow h3 { font:600 20px/1.25 Arial,sans-serif; margin:18px 0 8px; letter-spacing:-.025em; }
+.flow p { color:#c5c5c5; margin:0; }
+.links a { display:flex; align-items:center; gap:14px; padding:24px; font-weight:600; color:#151515; background:#f6f6f6; border-radius:14px; }
+.links a:hover,.links a:focus-visible { background:#eaeaea; }
+.links svg { flex:none; }
+.links svg:last-child { margin-left:auto; }
+@media(prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) {
+    .flow li div::after { animation:draw linear both; animation-timeline:view(); animation-range:entry 0% cover 32%; }
+  }
+}
+@keyframes draw { from { transform:scaleX(0); } }
+@media(max-width:800px) {
+  .wrap { max-width:630px; }
+  .flow ol,.links { grid-template-columns:1fr; gap:10px; }
+  .flow ol { gap:28px; }
+  .flow h3 { margin-top:12px; }
+  .links a { padding:17px; }
+}

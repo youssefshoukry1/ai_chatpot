@@ -1,10 +1,23 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { storeSolutions, customerService } from "./store-links";
+import { industries, storeSolutions, customerService } from "./store-links";
 import { useLandingLanguage } from "../landing-language";
 import { directory } from "./directory";
 import css from "./directory.module.css";
+
+export function SolutionsMenu({ close }) {
+  const { german } = useLandingLanguage();
+  return <div className={css.menu}>
+    {[[german ? "Nach Anliegen" : "By use case", [customerService, ...storeSolutions]],
+      [german ? "Nach Branche" : "By industry", industries]].map(([title, links]) =>
+      <div key={title}>
+        <strong>{title}</strong>
+        {links.map(({ href, Icon, label, de }) =>
+          <Link key={href} href={href} onClick={close}><Icon size={18}/>{german ? de : label}</Link>)}
+      </div>)}
+  </div>;
+}
 
 export function SolutionDetail({ topic, slug }) {
   const { german } = useLandingLanguage();

@@ -1,4 +1,11 @@
-import { Headphones, PackageX, RotateCcw, Truck } from "lucide-react";
+import { Armchair, Droplet, Headphones, PackageX, RotateCcw, Shirt, Truck } from "lucide-react";
+
+export const industries = [
+  { slug: "fashion", label: "Fashion & Apparel", de: "Mode & Bekleidung", Icon: Shirt },
+  { slug: "beauty", label: "Beauty & Skincare", de: "Kosmetik & Pflege", Icon: Droplet },
+  { slug: "electronics", label: "Electronics", de: "Elektronik", Icon: Headphones },
+  { slug: "home", label: "Home & Living", de: "Wohnen & Möbel", Icon: Armchair },
+].map(item => ({ ...item, href: "/solutions/industries/" + item.slug }));
 
 export const storeSolutions = [
   { label: "Shipping", de: "Versand", hint: "Delivery times and shipping fees", deHint: "Lieferzeiten und Versandkosten", href: "/solutions/shipping", Icon: Truck },

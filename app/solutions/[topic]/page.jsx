@@ -1,3 +1,4 @@
+import ServiceGuide from "../service-guide";
 import { notFound } from "next/navigation";
 import PageIntro from "../../page-intro";
 import SolutionExample from "../shipping-example";
@@ -77,6 +78,7 @@ export async function generateMetadata({ params }) {
 export default async function SolutionPage({ params }) {
   const { topic } = await params;
   const solution = await getSolution(params);
+  if (topic === "shipping" || topic === "returns") return <ServiceGuide slug={topic} solution={solution}/>;
   const { label, title, description, question } = solution;
   return (
     <div className="site-page">

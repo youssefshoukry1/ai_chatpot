@@ -52,7 +52,7 @@ function Words({ text, terms, link }: { text: string; terms: string[]; link?: Fa
         if (!part.trim()) return <React.Fragment key={i}>{part}</React.Fragment>
         const marked = <Marked text={part} terms={terms} />
         const content = link && part === link.label ? <a href={link.href} className="font-medium text-faq-accent underline">{marked}</a> : marked
-        if (reduce) return <React.Fragment key={i}>{content}</React.Fragment>
+        if (reduce) return <span key={i} className="inline-block" style={{ opacity: 1, filter: "blur(0px)", transform: "none" }}>{content}</span>
         return (
           <motion.span key={i} className="inline-block" initial={{ opacity: 0, y: 4, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.26, delay: 0.1 + i * 0.007 }}>
             {content}

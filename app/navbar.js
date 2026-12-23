@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { DropdownNavigation, MenuLink } from "../components/ui/dropdown-navigation";
 import { useLandingLanguage } from "./landing-language";
 import { storeSolutions, customerService } from "./solutions/store-links";
+import { SolutionsMenu } from "./solutions/solution-menu";
 
 export function Brand() {
   return (
@@ -73,6 +74,7 @@ export function Navbar() {
       label: german ? translatedTitle : title,
       links,
       featured: localizeLink(featured[title], german),
+      renderMenu: title === "Solutions" ? close => <SolutionsMenu close={close}/> : undefined,
     };
   });
   items.push(
@@ -102,7 +104,7 @@ export function Navbar() {
         {items.map(item => item.links ? (
           <details key={item.id} name="mobile-navigation">
             <summary>{item.label}<ChevronDown size={16} aria-hidden="true"/></summary>
-            {[...item.links, item.featured].map(link => <MenuLink key={link.href} href={link.href} onClick={navigateMobile}><link.Icon size={16} aria-hidden="true"/>{link.label}</MenuLink>)}
+            {item.renderMenu ? item.renderMenu(navigateMobile) : [...item.links, item.featured].map(link => <MenuLink key={link.href} href={link.href} onClick={navigateMobile}><link.Icon size={16} aria-hidden="true"/>{link.label}</MenuLink>)}
           </details>
         ) : <Link key={item.id} href={item.href} onClick={navigateMobile}>{item.label}</Link>)}
         <a className="primary mobile-nav-cta" href="#waitlist" onClick={navigateMobile}>

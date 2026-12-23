@@ -1,3 +1,4 @@
+import ServiceGuide from "../../service-guide";
 ﻿import { notFound } from "next/navigation";
 import { directory } from "../../directory";
 import { SolutionDetail } from "../../solution-menu";
@@ -6,6 +7,9 @@ import PublishingIntegrations from "../../publishing-integrations";
 import Publishing from "../../publishing";
 import Finance from "../../finance";
 import Sector from "../../sector";
+import Retail from "../../retail";
+import { industries } from "../../store-links";
+import { retail } from "../../retail-data";
 
 const publishingQuestions = [
   {
@@ -31,11 +35,16 @@ const publishingQuestions = [
 ];
 
 export function generateStaticParams() {
-  return Object.entries(directory).flatMap(([topic, entries]) => entries.map(({ slug }) => ({ topic, slug })));
+  return [
+    ...Object.entries(directory).flatMap(([topic, entries]) => entries.map(({ slug }) => ({ topic, slug }))),
+    ...industries.map(({ slug }) => ({ topic: "industries", slug })),
+  ];
 }
 
 async function resolveEntry(params) {
   const { topic, slug } = await params;
+  const industry = topic === "industries" && industries.find(item => item.slug === slug);
+  if (industry) return { topic, slug, entry: { en: [industry.label, retail[slug].en.intro] } };
   const entry = Object.hasOwn(directory, topic) && directory[topic].find(item => item.slug === slug);
   if (!entry) notFound();
   return { topic, slug, entry };
@@ -48,7 +57,9 @@ export async function generateMetadata({ params }) {
 
 export default async function Page({ params }) {
   const { topic, slug } = await resolveEntry(params);
+  if (topic === "industries" && Object.hasOwn(retail, slug)) return <Retail key={slug} slug={slug}/>;
   if (topic === "industries" && slug === "finance-insurance") return <Finance/>;
+  if (slug === "damaged-items" || slug === "customer-service") return <ServiceGuide slug={slug}/>;
   if (topic !== "industries") {
     return <SolutionDetail topic={topic} slug={slug}/>;
   }

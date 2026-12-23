@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { ArrowUpRight, ChevronRight, MessageSquare, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChevronRight, CreditCard, Grid2X2, Layers, Mail, MessageSquare, Play, X } from "lucide-react";
 import { useLandingLanguage } from "./landing-language";
 import s from "./visitor-help.module.css";
+
+const icons = [Layers, Grid2X2, CreditCard, Play, Mail];
 
 export default function VisitorHelp() {
   const path = usePathname();
@@ -50,7 +52,8 @@ export default function VisitorHelp() {
   useEffect(() => {
     if (open && log.current) {
       const body = log.current;
-      body.scrollTop = topic === null ? 0 : body.firstElementChild.offsetHeight + 14;
+      body.scrollTop = 0;
+      if (topic !== null) body.querySelector("a")?.focus({ preventScroll: true });
     }
   }, [topic, open, german]);
 
@@ -83,25 +86,35 @@ export default function VisitorHelp() {
       if (open && e.key === "Escape") dismiss();
     }}>
       {open && <div className={s.panel} id="visitor-help" role="dialog" aria-label={label}>
-        <div className={s.head}>
-          <MessageSquare size={21}/> Shopreply
+        <div className={s.head} data-chat={!!selected}>
+          <span><MessageSquare size={19}/></span> Shopreply
           <button ref={close} aria-label={t("Close", "Schließen")} onClick={dismiss}><X size={20}/></button>
         </div>
         <div ref={log} className={s.body}>
-          <p>{t("Hi! What would you like to know about Shopreply?", "Hallo! Was möchtest du über Shopreply wissen?")}</p>
-          <div aria-live="polite" aria-atomic="true">
-            {selected && <>
+          <div key={topic ?? "menu"} className={selected ? s.thread : s.menu}>
+            {selected ? <>
               <p className={s.question}>{selected[0]}</p>
               <p>{selected[1]}<Link href={selected[3]} onClick={dismiss}>{selected[2]} <ArrowUpRight size={15}/></Link></p>
+              <button className={s.back} onClick={() => {
+                setTopic(null);
+                requestAnimationFrame(() => log.current?.querySelectorAll("button")[topic]?.focus({ preventScroll: true }));
+              }}><ArrowLeft size={15}/>{t("All questions", "Alle Fragen")}</button>
+            </> : <>
+              <h2>{t("How can we help?", "Wie können wir helfen?")}</h2>
+              <small>{t("Choose a question to get started.", "Wähle eine Frage aus.")}</small>
             </>}
+            {topics.map(([q], i) => {
+              const Icon = icons[i];
+              return topic === i ? null : <button key={i} onClick={() => setTopic(i)}>
+                {!selected && <Icon size={17}/>}{q}
+                {!selected && <ChevronRight size={15}/>}
+              </button>;
+            })}
           </div>
-          {topics.map(([q], i) => <button key={i} aria-pressed={topic === i} onClick={() => setTopic(i)}>
-            {q}<ChevronRight size={15}/>
-          </button>)}
         </div>
       </div>}
       <button ref={toggle} className={s.toggle} aria-label={label} aria-expanded={open}
-        aria-controls={open ? "visitor-help" : undefined} onClick={() => setOpen(!open)}>
+        aria-controls={open ? "visitor-help" : undefined} onClick={() => { setTopic(null); setOpen(!open); }}>
         {!open && <span>{label}</span>}
         {open ? <X size={23}/> : <MessageSquare size={23}/>}
       </button>
