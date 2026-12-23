@@ -72,7 +72,7 @@ export default function IndustryGuide({ id, Icon, name, title, intro, groups, to
         <div className={s.actions}><a href="#waitlist">{t("Get early access","Frühzugang sichern")} →</a><Link href="/demo">{t("Try the store demo","Shop-Demo testen")}</Link></div>
       </aside>
     </div>
-    <IntegrationSection id={id + "-tools"} platforms={["zendesk","gmail"]}>
+    <IntegrationSection id={id + "-tools"}>
       <div>
         <h2 id={id + "-tools"}>{t("Planned support integrations", "Geplante Serviceanbindungen")}</h2>
         <p>{integrationText}</p>

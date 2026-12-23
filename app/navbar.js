@@ -1,11 +1,11 @@
 ﻿"use client";
 
-import { ArrowRight, BookOpen, ChevronDown, Globe, Headphones, Mail, Menu, MessageSquare, PackageSearch, RotateCcw, ShieldCheck, SlidersHorizontal, Truck, X } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, Globe, Headphones, Mail, Menu, MessageSquare, PackageSearch, ShieldCheck, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { DropdownNavigation, MenuLink } from "../components/ui/dropdown-navigation";
 import { useLandingLanguage } from "./landing-language";
-import { SolutionMenu } from "./solutions/solution-menu";
+import { storeSolutions, customerService } from "./solutions/store-links";
 
 export function Brand() {
   return (
@@ -28,11 +28,7 @@ const navigation = [
   },
   {
     title: "Solutions", german: "Lösungen",
-    items: [
-      { label: "Shipping", de: "Versand", hint: "Delivery times and shipping fees", deHint: "Lieferzeiten und Versandkosten", href: "/solutions/shipping", Icon: Truck },
-      { label: "Returns", de: "Retouren", hint: "Return windows and eligibility", deHint: "Rückgabefristen und Bedingungen", href: "/solutions/returns", Icon: RotateCcw },
-      { label: "Order tracking", de: "Sendungsverfolgung", hint: "Help shoppers find their orders", deHint: "Kunden beim Verfolgen ihrer Bestellungen helfen", href: "/solutions/order-tracking", Icon: PackageSearch },
-    ],
+    items: storeSolutions,
   },
   {
     title: "Why Shopreply", german: "Warum Shopreply",
@@ -53,7 +49,7 @@ const navigation = [
 
 const featured = {
   Platform: { label: "Live Demo", de: "Live-Demo", hint: "Ask a sample store a question.", deHint: "Stelle einem Beispielshop eine Frage.", href: "/demo", Icon: MessageSquare },
-  Solutions: { label: "Test a store policy", de: "Eine Shop-Richtlinie testen", hint: "See how store policies shape replies.", deHint: "Sieh, wie Shop-Regeln die Antworten bestimmen.", href: "/#policy-example-heading", Icon: SlidersHorizontal },
+  Solutions: customerService,
   "Why Shopreply": { label: "Get early access", de: "Frühzugang sichern", hint: "Join the Shopreply waitlist.", deHint: "Trag dich in die Warteliste ein.", href: "/#waitlist", Icon: Mail },
   Resources: { label: "Join the waitlist", de: "Auf die Warteliste", hint: "Get notified when early access opens.", deHint: "Lass dich benachrichtigen, sobald der Frühzugang startet.", href: "/#waitlist", Icon: Mail },
 };
@@ -77,7 +73,6 @@ export function Navbar() {
       label: german ? translatedTitle : title,
       links,
       featured: localizeLink(featured[title], german),
-      renderMenu: title === "Solutions" ? close => <SolutionMenu storeLinks={links} close={close}/> : undefined,
     };
   });
   items.push(
@@ -107,19 +102,19 @@ export function Navbar() {
         {items.map(item => item.links ? (
           <details key={item.id} name="mobile-navigation">
             <summary>{item.label}<ChevronDown size={16} aria-hidden="true"/></summary>
-            {item.renderMenu ? item.renderMenu(navigateMobile) : [...item.links, item.featured].map(link => <MenuLink key={link.href} href={link.href} onClick={navigateMobile}><link.Icon size={16} aria-hidden="true"/>{link.label}</MenuLink>)}
+            {[...item.links, item.featured].map(link => <MenuLink key={link.href} href={link.href} onClick={navigateMobile}><link.Icon size={16} aria-hidden="true"/>{link.label}</MenuLink>)}
           </details>
         ) : <Link key={item.id} href={item.href} onClick={navigateMobile}>{item.label}</Link>)}
-        <Link className="primary mobile-nav-cta" href="/#handoff" onClick={navigateMobile}>
+        <a className="primary mobile-nav-cta" href="#waitlist" onClick={navigateMobile}>
           {german ? "KI-Agent erstellen" : "Create AI agent"} <ArrowRight size={16} aria-hidden="true"/>
-        </Link>
+        </a>
       </nav>
       <DropdownNavigation
         items={items}
         label={german ? "Hauptnavigation" : "Main navigation"}
       />
       <div className="nav-actions">
-        <Link className="primary" href="/#handoff">{german ? "KI-Agent erstellen" : "Create AI agent"}</Link>
+        <a className="primary" href="#waitlist">{german ? "KI-Agent erstellen" : "Create AI agent"}</a>
         {languageControl}
       </div>
     </div>

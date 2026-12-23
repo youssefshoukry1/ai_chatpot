@@ -1,39 +1,10 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { Headphones, Megaphone, Landmark, Newspaper, Factory, Plane, Sun, GraduationCap, Building2, ArrowRight } from "lucide-react";
+import { storeSolutions, customerService } from "./store-links";
 import { useLandingLanguage } from "../landing-language";
 import { directory } from "./directory";
 import css from "./directory.module.css";
-
-const icons = { teams: [Headphones, Megaphone], industries: [Landmark, Newspaper, Factory, Plane, Sun, GraduationCap, Building2] };
-
-export function SolutionMenu({ close, storeLinks, index = false }) {
-  const { german } = useLandingLanguage();
-  const lang = german ? "de" : "en";
-  return <div className={css.menu}>
-    {["teams", "industries"].map(group => <div key={group}>
-      <strong>{group === "teams" ? (german ? "Nach Team" : "By team") : (german ? "Nach Branche" : "By industry")}</strong>
-      <div className={group === "teams" ? css.teams : css.sectors}>
-        {directory[group].map(({ slug, [lang]: [name, purpose] }, i) => {
-          const Icon = icons[group][i];
-          return <Link href={`/solutions/${group}/${slug}`} key={slug} onClick={close}>
-            <Icon aria-hidden="true"/><span>{name}</span>{group === "teams" && <small>{purpose}</small>}
-          </Link>;
-        })}
-      </div>
-    </div>)}
-    <div className={css.links}>
-      <span>{german ? "Anwendungsfälle" : "Use cases"}</span>
-      {directory["use-cases"].map(item => <Link key={item.slug} href={"/solutions/use-cases/" + item.slug} onClick={close}>{item[lang][0]}</Link>)}
-      {!index && <Link href="/solutions/use-cases" onClick={close}>{german ? "Alle Beispiele" : "All use cases"} <ArrowRight size={15}/></Link>}
-    </div>
-    <div className={css.links}>
-      <span>{german ? "Onlineshops" : "E-commerce"}</span>
-      {storeLinks.map(({ label, href }) => <Link key={href} href={href} onClick={close}>{label}</Link>)}
-    </div>
-  </div>;
-}
 
 export function SolutionDetail({ topic, slug }) {
   const { german } = useLandingLanguage();
@@ -46,7 +17,7 @@ export function SolutionDetail({ topic, slug }) {
         <h1>{name}</h1>
         <p>{purpose}.</p>
         <div className={css.actions}>
-          <Link href="/demo">{t("Try the store demo", "Shop-Demo testen")}</Link>
+          <Link href={slug === "damaged-items" ? { pathname: "/demo", query: { question } } : "/demo"}>{t("Try the store demo", "Shop-Demo testen")}</Link>
           <Link href="/#waitlist">{t("Get early access", "Frühzugang sichern")} →</Link>
         </div>
       </div>
@@ -64,6 +35,14 @@ export function SolutionDetail({ topic, slug }) {
 export function DirectoryPage() {
   const { german } = useLandingLanguage();
   return <div className={css.page}><h1>{german ? "Alle Anwendungsfälle" : "All use cases"}</h1>
-    <SolutionMenu index storeLinks={["shipping","returns","order-tracking"].map((slug,i) => ({ href: "/solutions/"+slug, label: (german ? ["Versand","Retouren","Sendungsverfolgung"] : ["Shipping","Returns","Order tracking"])[i] }))}/>
+    <div className={css.teams}>
+      {[customerService, ...storeSolutions].map(({ href, Icon, label, de, hint, deHint }) => (
+        <Link key={href} href={href}>
+          <Icon aria-hidden="true"/>
+          <strong>{german ? de : label}</strong>
+          <small>{german ? deHint : hint}</small>
+        </Link>
+      ))}
+    </div>
   </div>;
 }

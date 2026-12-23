@@ -14,6 +14,7 @@
 
 import { LocalizedText, useLandingLanguage } from "../../app/landing-language";
 import * as React from "react"
+import { MessageSquare } from "lucide-react"
 
 export interface HalftonePalette {
   /** The footer background. */
@@ -41,7 +42,8 @@ export interface HalftoneWordmarkFooterProps {
   wordmark?: string
   /** Top-left studio line. */
   label?: string
-  /** The muted line under it. */
+  description?: string
+  /** Copyright line below navigation. */
   meta?: string
   /** Link columns along the top. */
   columns?: FooterColumn[]
@@ -67,7 +69,7 @@ export interface HalftoneWordmarkFooterProps {
   fontWeight?: number
   /** Face for the small type. */
   monoFamily?: string
-  /** Root height. A definite length, never a percentage. */
+  /** Use auto to fit translated navigation and the wordmark. */
   height?: string
   /** Extra root class names. */
   className?: string
@@ -144,36 +146,43 @@ export function hwfFitSize(measured: number, width: number) {
 const HWF_CSS = `
 .hwf-root {
   position: relative; width: 100%; overflow: hidden; isolation: isolate;
-  background: var(--hwf-bg); color: var(--hwf-ink); -webkit-font-smoothing: antialiased;
+  padding: clamp(40px, 5vw, 72px) max(clamp(16px, 4vw, 40px), (100% - 1240px) / 2) calc(14vw + 30px);
+  background: var(--hwf-bg); color: var(--hwf-ink); font: 15px/1.5 var(--hwf-mono);
 }
 .hwf-root canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; max-width: none; }
 .hwf-top {
-  position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 1fr));
-  gap: 24px; padding: clamp(22px, 3.4vw, 40px) clamp(20px, 3.4vw, 44px) 0;
-  font-family: var(--hwf-mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; line-height: 1.75;
+  position: relative; z-index: 1; display: grid; grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3.5vw, 52px);
 }
-.hwf-brand strong { display: block; font-weight: 500; }
-.hwf-brand span { opacity: .45; }
-.hwf-col h3 { margin: 0; font: inherit; opacity: .4; font-weight: 500; }
+.hwf-brand a { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 26px; letter-spacing: -.055em; color: white; text-decoration: none; }
+.hwf-brand p { max-width: 24ch; color: #aaa; margin: 12px 0 0; }
+.hwf-col h3 { margin: 6px 0 12px; font: inherit; font-weight: 700; color: white; }
 .hwf-col ul { list-style: none; margin: 0; padding: 0; }
 .hwf-col a, .hwf-up {
-  color: inherit; text-decoration: none; opacity: .78; background: none; border: 0; padding: 0;
-  font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer;
-  background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px;
-  background-repeat: no-repeat; background-position: 0 100%; transition: opacity .25s ease, background-size .35s cubic-bezier(.2,.7,.1,1);
+  display: inline-block; color: #bdbdbd; text-decoration: none; border: 0; padding: 6px 0;
+  background: none; font: inherit; cursor: pointer; transition: color .2s ease;
 }
-.hwf-col a:hover, .hwf-up:hover { opacity: 1; background-size: 100% 1px; }
-.hwf-col a:focus-visible, .hwf-up:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; opacity: 1; }
+.hwf-col a:hover, .hwf-up:hover { color: white; text-decoration: underline; text-underline-offset: 4px; }
+.hwf-root a:focus-visible, .hwf-up:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .hwf-rule {
-  position: relative; z-index: 1; display: flex; justify-content: flex-end; align-items: center; gap: 16px;
-  margin: clamp(18px, 2.6vw, 30px) clamp(20px, 3.4vw, 44px) 0; padding-top: 12px;
-  border-top: 0.5px solid color-mix(in srgb, var(--hwf-ink) 16%, transparent);
-  font-family: var(--hwf-mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase;
+  position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  margin-top: clamp(30px, 4vw, 54px); padding-top: 18px; border-top: 1px solid #353535;
+  font-size: 14px; color: #aaa;
 }
+.hwf-up { white-space: nowrap; }
 .hwf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (max-width: 720px) {
-  .hwf-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 18px; }
+@media (max-width: 900px) {
+  .hwf-top { grid-template-columns: repeat(3, minmax(0,1fr)); }
   .hwf-brand { grid-column: 1 / -1; }
+  .hwf-brand p { max-width: none; margin-top: 4px; }
+}
+@media (max-width: 600px) {
+  .hwf-top { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 22px 14px; }
+  .hwf-col:last-child { grid-column: 1 / -1; }
+  .hwf-col:last-child ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 14px; }
+  .hwf-col h3 { margin-bottom: 6px; }
+  .hwf-col a { padding-block: 9px; font-size: 14px; overflow-wrap: anywhere; }
+  .hwf-rule { font-size: 13px; gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hwf-col a, .hwf-up { transition: none; }
@@ -183,6 +192,7 @@ const HWF_CSS = `
 export default function HalftoneWordmarkFooter({
   wordmark = "halden",
   label = "Halden Studio",
+  description,
   meta = "©2026 · Oslo / Lisbon",
   columns = DEFAULT_COLUMNS,
   backToTop = true,
@@ -259,7 +269,7 @@ export default function HalftoneWordmarkFooter({
       m.fillText(word, (w - box.width) / 2, h + cap * c)
       const img = m.getImageData(0, 0, w, h).data
 
-      const gap = Math.max(3, o.dotGap)
+      const gap = Math.max(3, Math.min(o.dotGap, w / 135))
       const cols = Math.ceil(w / gap)
       const rows = Math.ceil(h / gap)
       const tmp = []
@@ -472,8 +482,8 @@ export default function HalftoneWordmarkFooter({
       <span className="hwf-sr">{wordmark}</span>
       <div className="hwf-top">
         <div className="hwf-brand">
-          <strong>{label}</strong>
-          <span>{meta.replace("All rights reserved.", t("All rights reserved."))}</span>
+          <a href="/"><MessageSquare size={24} strokeWidth={2.6} aria-hidden="true"/>{label}</a>
+          {description && <p>{t(description)}</p>}
         </div>
         {columns.map((col) => (
           <nav className="hwf-col" key={col.title} aria-label={t(col.title)}>
@@ -489,6 +499,7 @@ export default function HalftoneWordmarkFooter({
         ))}
       </div>
       <div className="hwf-rule">
+        <span>{meta.replace("All rights reserved.", t("All rights reserved."))}</span>
         {backToTop ? (
           <button type="button" className="hwf-up" onClick={toTop}>
             {t("Back to top")} ↑

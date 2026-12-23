@@ -1,4 +1,6 @@
-﻿function entry(slug, en, de) {
+﻿import { damagedOrderReply } from "../support-replies";
+
+function entry(slug, en, de) {
   return { slug, en, de };
 }
 
@@ -6,8 +8,8 @@
 export const directory = {
   teams: [
     entry("customer-service",
-      ["Customer service", "Help customers with recurring requests", "My parcel arrived damaged. What now?", "Keep the packaging and use the damage form in your order history to send photos.", "A support specialist reviews the claim and decides on a replacement."],
-      ["Kundenservice", "Häufige Anfragen beantworten", "Mein Paket kam beschädigt an. Was jetzt?", "Bewahre die Verpackung auf und sende Fotos über das Schadensformular in deiner Bestellübersicht.", "Der Kundenservice prüft die Reklamation und entscheidet über Ersatz."]),
+      ["Customer service", "Help shoppers reach your team when an order needs a closer look", "I got two confirmation emails. Did I order twice?", "Compare the order numbers in both emails. If they’re different, reply to the latest email with both numbers so our team can check.", "Your team checks for duplicate orders and confirms whether one can still be cancelled."],
+      ["Kundenservice", "Zeige Kunden, wie sie dein Team bei Fragen zu einer Bestellung erreichen", "Ich habe zwei Bestätigungen bekommen. Habe ich doppelt bestellt?", "Vergleiche die Bestellnummern in beiden E-Mails. Wenn sie unterschiedlich sind, antworte auf die neueste E-Mail und nenne beide Nummern.", "Dein Team prüft, ob zwei Bestellungen vorliegen und ob sich eine davon noch stornieren lässt."]),
     entry("marketing",
       ["Marketing & lead generation", "Guide interested visitors to the right team", "Can I order 100 custom gift boxes?", "For a bulk quote, include the quantity, design and preferred date in the business inquiry form.", "Sales confirms production capacity, pricing and delivery."],
       ["Marketing & Leadgenerierung", "Interessenten zum richtigen Team führen", "Kann ich 100 individuelle Geschenkboxen bestellen?", "Nenne im Geschäftskundenformular Stückzahl, Design und Wunschtermin.", "Der Vertrieb bestätigt Kapazität, Preis und Liefertermin."]),
@@ -36,6 +38,9 @@ export const directory = {
       ["Kommunen & öffentlicher Dienst", "Bürger zur zuständigen Stelle führen", "Wo melde ich eine defekte Straßenlaterne?", "Wähle im Mängelmelder Straßenbeleuchtung und markiere den Standort auf der Karte.", "Der Bauhof prüft die Meldung und plant die Reparatur."]),
   ],
   "use-cases": [
+    entry("damaged-items",
+      ["Damaged items", "Show shoppers how to report damage so your team can review the order", "My order arrived damaged.", damagedOrderReply, "Your support team reviews the report, asks for photos if needed and checks whether a replacement or refund is possible."],
+      ["Beschädigte Artikel", "Zeige Kunden, wie sie einen Schaden melden können, damit dein Team die Bestellung prüfen kann", "Meine Bestellung ist beschädigt angekommen.", "Es tut uns leid, dass deine Bestellung beschädigt angekommen ist. Bitte antworte auf deine Bestellbestätigung, damit unser Team dir helfen kann.", "Dein Supportteam prüft die Meldung, fragt bei Bedarf nach Fotos und klärt, ob Ersatz oder eine Erstattung möglich ist."]),
     entry("change-address",
       ["Change address", "Explain which address applies to a pending order", "Will updating my profile change my current delivery?", "Profile updates apply to future orders. For this delivery, open the order and request an address change.", "The shipping team checks whether the parcel can still be redirected."],
       ["Adresse ändern", "Profiladresse und Lieferadresse unterscheiden", "Ändert mein Profil auch die laufende Lieferung?", "Profiländerungen gelten für neue Bestellungen. Beantrage die Änderung für diese Lieferung direkt in der Bestellung.", "Der Versand prüft, ob eine Umleitung noch möglich ist."]),

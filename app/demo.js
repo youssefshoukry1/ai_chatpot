@@ -6,12 +6,21 @@ import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { pricingPlans } from "./pricing-plans";
 import { platformNames } from "./waitlist-platforms";
 import { damagedOrderReply, shippingReply } from "./support-replies";
-import { ArrowRight, Check, Ellipsis, Mail, MapPin, MessageSquare, RotateCcw, Send, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Ellipsis, Mail, PackageX, MessageSquare, RotateCcw, Send, Sparkles } from "lucide-react";
+
+const damageTopic = {
+  title: "Damaged items",
+  Icon: PackageX,
+  question: "My order arrived damaged.",
+  answer: damagedOrderReply,
+  summary: "Reply to your order confirmation so the store can review the damage.",
+  match: /\b(damag(?:e|ed)|broken|cracked|defective|beschädigt|defekt|kaputt)\b/i,
+};
 
 const topics = [
   { title: "Shipping", summary: "Standard delivery: 3–5 business days. Free shipping over $75.", Icon: Sparkles, question: "How long does shipping take?", match: /\b(ship\w*|deliver\w*|arrival|versand\w*|lieferzeit\w*)\b|\bwhen\b.*\barrive\b|\bwann\b.*\b(?:kommt|ankommen)\b/i, answer: shippingReply },
   { title: "Returns", summary: "Unused items are eligible for return within 30 days of delivery.", Icon: RotateCcw, question: "What is your return policy?", match: /\b(return\w*|refund\w*|exchange\w*|retour\w*|rückgab\w*|zurückgeb\w*|umtausch\w*|erstatt\w*)\b/i, answer: "You can return unused items within 30 days of delivery. Reply to your order confirmation to get started." },
-  { title: "Tracking", summary: "Open the tracking link in your shipping confirmation.", Icon: MapPin, question: "Where is my order?", match: /\b(track\w*|sendungsverfolg\w*|sendungsnummer\w*|verfolgen)\b/i, answer: "Use the tracking link in your shipping confirmation email. If you haven't received it, reply to your order confirmation for help." },
+  damageTopic,
 ];
 
 const initialConversation = [{ input: topics[0].question, answer: [topics[0].answer], policy: true, time: "10:24 AM" }];
@@ -189,7 +198,7 @@ function Chat({ store = "", initialQuestion = "", autoplayExamples = true, Workf
       const answer = [topic.answer];
       nextTopic.current = (index + 1) % topics.length;
       setVisibleAnswer("");
-      setMessages([{ input: topic.question, answer, policy: true, time: "10:24 AM" }]);
+      setMessages([{ input: topic.question, answer, policy: topic !== damageTopic, time: "10:24 AM" }]);
       setStreamAnswer({ answer, delay: Workflow ? 1250 : 650 });
       setPreviewRun(value => value + 1);
       timer = window.setTimeout(playNext, previewDuration);
@@ -209,13 +218,9 @@ function Chat({ store = "", initialQuestion = "", autoplayExamples = true, Workf
     const input = question.trim();
     if (!input || (streaming && !autoplay)) return;
     stopPreview();
-    const damaged = /\b(damag(?:e|ed)|broken|cracked|defective|beschädigt|defekt|kaputt)\b/i.test(input);
+    const damaged = damageTopic.match.test(input);
     const matched = damaged ? [] : topics.filter(topic => topic.match.test(input)).map(topic => topic.answer);
-    if (!damaged && !matched.length && /\b(order\w*|package\w*|bestellung\w*|paket\w*)\b/i.test(input)) {
-      const trackingAnswer = topics[2].answer;
-      if (trackingAnswer) matched.push(trackingAnswer);
-    }
-    const answer = damaged ? [damagedOrderReply] : matched.length ? matched : ["I can help with shipping, returns, and tracking. For other questions, reply to your order confirmation to reach the store."];
+    const answer = damaged ? [damagedOrderReply] : matched.length ? matched : ["I can help with shipping, returns, and damaged items. For other questions, reply to your order confirmation to reach the store."];
     const time = new Intl.DateTimeFormat(german ? "de" : "en", { hour: "numeric", minute: "2-digit" }).format(new Date());
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setVisibleAnswer("");
@@ -267,7 +272,7 @@ function Chat({ store = "", initialQuestion = "", autoplayExamples = true, Workf
         </div>
       )}
       <div className="thread" role="log" aria-live={autoplay ? "off" : "polite"} tabIndex={0} aria-label={t("Conversation")} ref={threadRef} onFocus={stopPreview}>
-        {messages.length === 0 && <p className="shop-chat-empty"><LocalizedText>{"Ask about shipping, returns, or tracking to start a conversation."}</LocalizedText></p>}
+        {messages.length === 0 && <p className="shop-chat-empty"><LocalizedText>{"Ask about shipping, returns, or damaged items to start a conversation."}</LocalizedText></p>}
         {messages.map(({ input, answer, policy, time }, index) => {
           const writing = streaming && index === messages.length - 1;
           return (

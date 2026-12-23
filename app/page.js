@@ -12,8 +12,8 @@ export default function Home() {
   const [store, setStore] = useState("");
   return (
     <div className="home-sections">
-      <SectionReveal className="section-reveal-hero"><Hero onPreview={setStore}/></SectionReveal>
-      <SectionReveal><WorkflowShowcase store={store}/></SectionReveal>
+      <SectionReveal className="section-reveal-hero"><Hero onPreview={url => setStore(url.hostname)}/></SectionReveal>
+      <SectionReveal><WorkflowShowcase/></SectionReveal>
       <SectionReveal><DashboardPreview store={store}/></SectionReveal>
       <SectionReveal><GettingStarted store={store}/></SectionReveal>
       <SignupAndIntegrations/>

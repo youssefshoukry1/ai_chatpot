@@ -8,7 +8,7 @@
 .section h2 { font: 700 clamp(32px,3.55vw,50px)/1.1 Arial,sans-serif; letter-spacing: -.045em; text-wrap: balance; }
 .section > p { color: #56596a; margin: 15px auto 0; max-width: 660px; text-wrap: balance; }
 .map {
-  position: relative; isolation: isolate; width: 100%; height: clamp(320px,32vw,390px);
+  position: relative; isolation: isolate; width: 100%; height: clamp(170px,22vw,240px);
   margin: 22px auto 12px;
 }
 .map::before {
@@ -30,14 +30,13 @@
 .center svg { width: 52%; height: 52%; }
 .center strong { position: absolute; left: 50%; translate: -50% 0; top: calc(100% + 17px); font: 800 20px Arial,sans-serif; letter-spacing: -.05em; }
 .node {
-  --side: 18%; left: var(--side); top: calc((var(--row) + .5) * 100% / 3);
+  --side: 18%; left: var(--side); top: 50%;
   display: flex; align-items: center; gap: 12px; padding: 18px 19px;
   background: white; border-radius: 17px; border: 1px solid #e1e3eb;
   box-shadow: 0 6px 18px #232b4510, 0 2px 4px #232b4508;
   font-weight: 650; font-size: .96rem; letter-spacing: -.02em;
 }
 .node[data-right=true] { left: calc(100% - var(--side)); }
-.node:nth-of-type(3n+2) { --side: 12%; }
 .node i { width: 30px; height: 30px; flex: none; mask-size: contain; mask-position: center; mask-repeat: no-repeat; }
 .node[aria-pressed=true],.node:is(:hover,:focus-visible) { border-color: #49445d; box-shadow: 0 0 0 4px #49445d10,0 9px 24px #232b451a; }
 .detail {
@@ -59,7 +58,7 @@
   .node:hover { transform: translateY(-4px); }
   .lines path { transition: stroke .25s; }
   .map[data-entered=true] .center { animation: arrive .48s ease-out backwards; }
-  .map[data-entered=true] .node { animation: arrive .5s ease-out calc(350ms + var(--delay)) backwards; }
+  .map[data-entered=true] .node { animation: arrive .5s ease-out 350ms backwards; }
   .map[data-entered=true] .lines path:first-child { stroke-dasharray: 100; animation: connect .8s ease-out .24s backwards; }
   .map[data-entered=true] .lines path:last-child { display: block; stroke: #49445d; stroke-width: 4; stroke-dasharray: 1 99; animation: travel 3.2s ease-in-out 1s infinite both; }
   .map[data-entered=true] .lines [data-active=true] path:last-child { stroke: #151519; stroke-width: 6; filter: drop-shadow(0 0 4px #49445d); }
@@ -69,14 +68,13 @@
 @keyframes travel { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
 @media(max-width: 900px) {
   .node { --side: 17%; flex-direction: column; padding: 10px 6px; gap: 4px; width: 116px; font-size: .77rem; }
-  .node:nth-of-type(3n+2) { --side: 13%; }
   .center div { width: 74px; border-radius: 19px; }
   .center strong { font-size: 16px; }
 }
 @media(max-width: 580px) {
   .section { padding-inline: 14px; }
   .map { margin-block: 16px; }
-  .node, .node:nth-of-type(3n+2) { --side: 17%; width: min(32%,108px); font-size: clamp(10px,2.85vw,12px); border-radius: 13px; }
+  .node { --side: 17%; width: min(32%,108px); font-size: clamp(10px,2.85vw,12px); border-radius: 13px; }
   .node i { width: 25px; height: 25px; }
   .center div { width: 54px; border-radius: 15px; }
   .center strong { font-size: 13px; }

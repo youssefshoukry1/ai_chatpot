@@ -8,7 +8,7 @@ export default async function DemoPage({ searchParams }) {
   const initialQuestion = typeof question === "string" ? question.trim().slice(0, 400) : "";
   return (
     <div className="site-page">
-      <PageIntro label="Live demo" title="Try Shopreply with a sample store" description="Ask about shipping, returns, or tracking."/>
+      <PageIntro label="Live demo" title="Try Shopreply with a sample store" description="Ask about shipping, returns, or damaged items."/>
       <div className="site-page-demo"><Demo key={initialQuestion} initialQuestion={initialQuestion}/></div>
     </div>
   );

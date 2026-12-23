@@ -9,12 +9,8 @@ import styles from "./integration-map.module.css";
 
 // Paths start behind each logo and converge at the Shopreply mark.
 const connections = [
-  ["shopify", "#80ac36", "M180 65H320C442 65 358 195 500 195", "Answer order questions using order details from your Shopify store.", "Beantworte Bestellfragen mit Daten aus deinem Shopify-Shop."],
-  ["woocommerce", "#7f54b3", "M120 195H500", "Check delivery and order status directly from WooCommerce.", "Prüfe Liefer- und Bestellstatus direkt in WooCommerce."],
-  ["zendesk", "#03363d", "M180 325H320C442 325 358 195 500 195", "Pass a conversation to your team as a Zendesk ticket.", "Übergib eine Unterhaltung als Zendesk-Ticket an dein Team."],
-  ["whatsapp", "#1ebd59", "M820 65H680C558 65 642 195 500 195", "Answer shopper questions in WhatsApp using your store policies.", "Beantworte Kundenfragen auf WhatsApp anhand deiner Shop-Richtlinien."],
-  ["gmail", "#ea4335", "M880 195H500", "Send support requests and conversation details to your Gmail inbox.", "Leite Anfragen und Gesprächsdetails an dein Gmail-Postfach weiter."],
-  ["instagram", "linear-gradient(35deg,#f9ae38,#e1306c,#833ab4)", "M820 325H680C558 325 642 195 500 195", "Respond to shopper questions in Instagram messages.", "Beantworte Kundenfragen auf Instagram."],
+  ["shopify", "#80ac36", "M180 195H500", "Answer order questions using order details from your Shopify store.", "Beantworte Bestellfragen mit Daten aus deinem Shopify-Shop."],
+  ["woocommerce", "#7f54b3", "M820 195H500", "Check delivery and order status directly from WooCommerce.", "Prüfe Liefer- und Bestellstatus direkt in WooCommerce."],
 ];
 
 export default function IntegrationMap({ onRegister }) {
@@ -45,8 +41,7 @@ export default function IntegrationMap({ onRegister }) {
         </div>
         {connections.map(([id, color], index) => (
           <button type="button" className={styles.node} key={id}
-            style={{ "--row": index % 3, "--delay": (index % 3) * 90 + "ms" }}
-            data-right={index >= 3} aria-pressed={selected === index} aria-controls="platform-detail"
+            data-right={index === 1} aria-pressed={selected === index} aria-controls="platform-detail"
             onMouseEnter={() => setHighlight(index)} onMouseLeave={() => setHighlight(null)}
             onFocus={() => setHighlight(index)} onBlur={() => setHighlight(null)}
             onClick={() => setSelected(index)}>

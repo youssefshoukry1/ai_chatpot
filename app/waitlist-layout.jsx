@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { validPlanChoice } from "./pricing-plans";
 import { Waitlist } from "./demo";
 import SectionReveal from "./section-reveal";
+import VisitorHelp from "./visitor-help";
 
 export const RegisterPlatform = createContext(null);
 function PlanWaitlist(props) {
@@ -35,6 +36,7 @@ export default function WaitlistLayout({ children }) {
           </Suspense>
         </SectionReveal>
       </div>
+      <VisitorHelp/>
     </RegisterPlatform.Provider>
   );
 }

@@ -50,7 +50,7 @@ function Workflow({ message, summaries, waiting, autoplay, togglePreview, disabl
   );
 }
 
-export default function WorkflowShowcase({ store }) {
+export default function WorkflowShowcase() {
   return (
     <section className="workflow-showcase" aria-labelledby="policy-example-heading">
       <div className="wrap">
@@ -58,7 +58,7 @@ export default function WorkflowShowcase({ store }) {
           <h2 id="policy-example-heading"><LocalizedText>{"Try the live demo"}</LocalizedText></h2>
           <p><LocalizedText>{"Ask a question and see which sample policy informs the reply."}</LocalizedText></p>
         </header>
-        <Demo Workflow={Workflow} store={store}/>
+        <Demo Workflow={Workflow} store=""/>
       </div>
     </section>
   );

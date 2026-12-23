@@ -5,7 +5,7 @@ import PageIntro from "../page-intro";
 export const metadata = { title: "Product | Shopreply" };
 
 const features = [
-  { title: "Start with your store policies", detail: "Explore sample delivery times, return windows and tracking instructions.", href: "/demo", action: "Try the live demo" },
+  { title: "Start with your store policies", detail: "Explore sample delivery times and return windows.", href: "/demo", action: "Try the live demo" },
   { title: "See how the reply is grounded", detail: "See how a shipping policy guides a reply.", href: "/#policy-example-heading", action: "See the policy example" },
   { title: "Know when support should step in", detail: "See an example of a case that needs human review and the context the team would receive.", href: "/#handoff", action: "See the handoff example" },
 ];
@@ -13,7 +13,7 @@ const features = [
 export default function ProductPage() {
   return (
     <div className="site-page">
-      <PageIntro label="Product" title="Support that follows your store policies" description="Give shoppers useful answers about shipping, returns, and order tracking. Try the workflow with a sample store." actions={[{ label: "Try the live demo", href: "/demo" }]}/>
+      <PageIntro label="Product" title="Support that follows your store policies" description="Give shoppers useful answers about shipping and returns. Try the workflow with a sample store." actions={[{ label: "Try the live demo", href: "/demo" }]}/>
       <div className="site-page-grid">
         {features.map(({ title, detail, href, action }) => (
           <article className="site-page-card" key={href}>

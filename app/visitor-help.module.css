@@ -1,0 +1,76 @@
+.widget {
+  position: fixed;
+  z-index: 18;
+  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  color: #111;
+  font: 14px/1.5 Arial, sans-serif;
+}
+.widget button { cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.widget button:focus-visible { outline: 2px solid #888; outline-offset: 2px; }
+.toggle {
+  position: relative;
+  margin-left: auto;
+  width: 56px;
+  height: 56px;
+  border: 1px solid #fff5;
+  border-radius: 50%;
+  color: white;
+  background: #111;
+  box-shadow: 0 3px 14px #0002;
+}
+.toggle span {
+  position: absolute;
+  right: calc(100% + 10px);
+  white-space: nowrap;
+  background: white;
+  color: #151515;
+  padding: 8px 14px;
+  border: 1px solid #ddd;
+  box-shadow: 0 2px 8px #0001;
+  border-radius: 24px;
+  font-weight: 600;
+}
+.panel {
+  position: absolute;
+  bottom: 68px;
+  right: 0;
+  width: min(366px, 100vw - 32px);
+  max-height: calc(100dvh - 195px - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 18px;
+  box-shadow: 0 10px 38px #0002;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #111;
+  color: white;
+  padding: 10px 12px 10px 20px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -.6px;
+}
+.head button { margin-left: auto; width: 40px; height: 40px; color: inherit; background: transparent; border: none; }
+.body { overflow: auto; overscroll-behavior: contain; padding: 18px; }
+.body p { background: #f3f3f3; padding: 12px 14px; width: fit-content; max-width: 94%; margin: 0 0 14px; border-radius: 13px 13px 13px 3px; }
+.body .question { margin-left: auto; background: #151515; color: white; border-radius: 13px 13px 3px; }
+.body a { display: flex; width: fit-content; gap: 5px; align-items: center; margin-top: 10px; font-weight: 700; text-decoration: underline; }
+.body button { width: 100%; text-align: left; justify-content: space-between; border: 1px solid #ddd; border-radius: 10px; padding: 11px 12px; background: white; color: inherit; font: inherit; }
+.body button + button { margin-top: 7px; }
+.body button:hover, .body button[aria-pressed=true] { border-color: #777; background: #fafafa; }
+@media (max-width: 600px), (max-height: 530px) {
+  .widget { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .panel { bottom: 0; max-height: calc(100dvh - 110px - env(safe-area-inset-bottom)); }
+  .toggle[aria-expanded=true] { display: none; }
+  .toggle { width: 50px; height: 50px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel { animation: appear .18s ease-out; }
+}
+@keyframes appear { from { opacity: 0; transform: translateY(6px); } }

@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 
 import { LocalizedText } from "./landing-language";
 import Link from "next/link";
-import { ArrowRight, Sparkle } from "lucide-react";
-import StoreIllustration from "./store-illustration";
+import { ArrowUpRight, Shirt, Armchair, Droplet } from "lucide-react";
+import styles from "./industries.module.css";
 
 const stores = [
   {
@@ -13,7 +13,7 @@ const stores = [
     reply: "Yes, if the tags are still attached.",
     detail: "A size chart can explain fit, but it won’t tell a shopper whether they can exchange a sale item. Shopreply could explain the tag and sale conditions, then refer stock checks to your team.",
     href: "/solutions/returns",
-    tone: "ink",
+    Icon: Shirt,
   },
   {
     title: "Home & Living",
@@ -22,7 +22,7 @@ const stores = [
     reply: "Standard delivery stops at the curb.",
     detail: "For bulky furniture, the delivery point matters as much as the price. Shopreply could explain what curbside service includes and flag narrow stairs or special access requests for your team.",
     href: "/solutions/shipping",
-    tone: "lavender",
+    Icon: Armchair,
   },
   {
     title: "Beauty & Skincare",
@@ -31,45 +31,33 @@ const stores = [
     reply: "Check for a second dispatch email.",
     detail: "A refill and a preorder may ship separately. Shopreply could point shoppers to the dispatch email for each parcel and explain when to report a missing item to your team.",
     href: "/solutions/order-tracking",
-    tone: "slate",
+    Icon: Droplet,
   },
 ];
 
 function StoreGrid() {
   return (
     <ul className="store-types-grid">
-      {stores.map(item => {
-        const { title, label, href, tone } = item;
-        return (
-          <li key={title}>
-            <Link className="store-type-link" data-tone={tone} href={href}>
-              <span className="store-type-art">
-                <span className="store-type-badge"><Sparkle size={12} fill="currentColor" aria-hidden="true"/><LocalizedText>{label}</LocalizedText></span>
-                <StoreIllustration tone={tone}/>
-                <Exchange item={item}/>
-              </span>
-              <span className="store-type-caption">
-                <strong><LocalizedText>{title}</LocalizedText></strong>
-                <span className="store-type-arrow" aria-hidden="true"><ArrowRight size={15}/></span>
-              </span>
-            </Link>
-            <p><LocalizedText>{item.detail}</LocalizedText></p>
-          </li>
-        );
-      })}
+      {stores.map(({ title, label, href, Icon, question, reply, detail }) => (
+        <li key={title}>
+          <Link className={styles.card} href={href}>
+            <span className={styles.icons} aria-hidden="true">
+              <ArrowUpRight size={16}/>
+              <Icon size={22}/>
+            </span>
+            <strong><LocalizedText>{title}</LocalizedText></strong>
+            <span><LocalizedText>{label}</LocalizedText></span>
+            <span className={styles.exchange}>
+              <strong><LocalizedText>{question}</LocalizedText></strong>
+              <LocalizedText>{reply}</LocalizedText>
+            </span>
+          </Link>
+          <p><LocalizedText>{detail}</LocalizedText></p>
+        </li>
+      ))}
     </ul>
   );
 }
-
-function Exchange({ item }) {
-  return (
-    <span className="store-type-exchange">
-      <span className="store-type-question">“<LocalizedText>{item.question}</LocalizedText>”</span>
-      <span className="store-type-reply"><LocalizedText>{item.reply}</LocalizedText></span>
-    </span>
-  );
-}
-
 export default function StoreTypes() {
   return (
     <section className="store-types" id="customer-examples" aria-labelledby="store-types-heading">

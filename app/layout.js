@@ -4,9 +4,23 @@ import { Navbar } from "./navbar";
 import HalftoneWordmarkFooter from "../components/ui/halftone-wordmark-footer";
 
 const footerColumns = [
-  { title: "Product", links: [{ label: "Product overview", href: "/#overview" }, { label: "Integrations", href: "/#integrations" }] },
-  { title: "Resources", links: [{ label: "Live Demo", href: "/#demo" }, { label: "Security & Privacy", href: "/#security-privacy" }, { label: "FAQ", href: "/#faq" }] },
-  { title: "Get started", links: [{ label: "How to get started", href: "/#getting-started" }, { label: "Early Access", href: "/#waitlist" }] },
+  { title: "Platform", links: [
+    { label: "Overview", href: "/#overview" },
+    { label: "Integrations", href: "/#integrations" },
+    { label: "Live Demo", href: "/#demo" },
+    { label: "Pricing", href: "/pricing" },
+  ] },
+  { title: "Solutions", links: [
+    { label: "Customer Service", href: "/solutions/teams/customer-service" },
+    { label: "Industries", href: "/#industries" },
+    { label: "Use Cases", href: "/customers" },
+  ] },
+  { title: "Resources", links: [
+    { label: "FAQ", href: "/#faq" },
+    { label: "Security & Privacy", href: "/#security-privacy" },
+    { label: "Getting Started", href: "/#getting-started" },
+    { label: "Early Access", href: "/#waitlist" },
+  ] },
 ];
 
 export const metadata = { title: "shopreply", description: "Customer support for online stores. Try the interactive demo and join the beta waitlist." };
@@ -23,7 +37,9 @@ export default function Layout({ children }) {
             meta={`© ${new Date().getFullYear()} Shopreply. All rights reserved.`}
             columns={footerColumns}
             palette={{ background: "#121212", ink: "#ececec", warm: "#ababab" }}
-            height="clamp(290px, 30vw, 560px)"
+            height="auto"
+            monoFamily="Arial, Helvetica, sans-serif"
+            description="Customer support for your online store."
           />
         </LandingLanguageProvider>
       </body>
