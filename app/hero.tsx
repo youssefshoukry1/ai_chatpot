@@ -2,6 +2,7 @@
 
 import { ArrowRight, Globe, Sparkle } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
+import { publicPageUrl } from "./public-page-url";
 import SitePreview from "./site-preview";
 import { HeroWaves, DemoBenefits } from "./demo-visuals";
 import { useLandingLanguage } from "./landing-language";
@@ -25,10 +26,7 @@ export default function Hero({ onPreview }: { onPreview: (url: URL) => void }) {
     const address = String(new FormData(event.currentTarget).get("store") || "").trim();
     let url: URL;
     try {
-      url = new URL(/^https?:\/\//i.test(address) ? address : "https://" + address);
-      if (url.username || url.password || url.port || !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(url.hostname)) throw new Error();
-      url.hash = "";
-      url.protocol = "https:";
+      url = publicPageUrl(address);
     } catch {
       setInvalid(true);
       return;

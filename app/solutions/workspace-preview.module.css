@@ -1,0 +1,9 @@
+.capture { width:100%; min-width:0; margin:auto; }
+.capture svg { color:white; }
+.desktop,.mobile { width:100%; height:auto; display:block; border-radius:10px; fill:white; font:12px Arial,sans-serif; }
+.mobile { display:none; }
+@media(max-width:640px) {
+  .capture { max-width:430px; }
+  .desktop { display:none; }
+  .mobile { display:block; }
+}

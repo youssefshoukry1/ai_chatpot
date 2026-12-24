@@ -1,19 +1,21 @@
 "use client";
-
+import { useRef } from "react";
+import { useInView } from "framer-motion";
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, MessageSquare, MessageCircleQuestion, FileText } from "lucide-react";
+import { ArrowUpRight, BookOpen, MessageSquare, MessageCircleQuestion } from "lucide-react";
 import { useLandingLanguage } from "../landing-language";
 import { industries, storeSolutions, customerService } from "./store-links";
 import { IntegrationSection } from "./publishing-integrations";
-import FashionPreviews from "./fashion-previews";
+import FashionPreviews, { PreviewRow } from "./fashion-previews";
 import { workspaceFor } from "./workspace-data";
-import preview from "./fashion-previews.module.css";
 import s from "./solution-sections.module.css";
 
 const destinations = [...industries, ...storeSolutions, customerService];
 const stepIcons = [MessageCircleQuestion, BookOpen, MessageSquare];
 
 export default function SolutionSections({ slug }) {
+  const steps = useRef(null);
+  const visible = useInView(steps, { amount: 0.25, once: true });
   const { german } = useLandingLanguage();
   const t = (en,de) => german ? de : en;
   const data = workspaceFor(slug,t);
@@ -21,28 +23,18 @@ export default function SolutionSections({ slug }) {
   return <>
     <div className={s.workspace}>
       {slug === "fashion" ? <FashionPreviews german={german}/> :
-        <section className={preview.row}>
-          <div>
-            <span>{t("Inside your workspace","Einblick in deinen Arbeitsbereich")}</span>
-            <h2>{data.title}</h2><p>{data.copy}</p>
-          </div>
-          <figure className={preview.frame}>
-            <figcaption><MessageSquare size={18}/>Shopreply<small>{t("Sample preview","Beispielansicht")}</small></figcaption>
-            <div className={preview.panel}>
-              <strong><BookOpen size={16}/>{t("Knowledge base","Wissensdatenbank")}</strong>
-              <h3>{data.record}</h3>
-              <dl>{data.rows.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-              <small><FileText size={14}/>{t("Sample store data","Beispieldaten eines Shops")}</small>
-            </div>
-          </figure>
-        </section>}
+        <PreviewRow german={german} area={t("Inside your workspace","Einblick in deinen Arbeitsbereich")} {...data}/>}
     </div>
-    <section className={s.flow}>
+    <section className={s.flow} id="answer-flow">
       <div className={s.wrap}>
         <h2>{t("How Shopreply would handle it","So könnte Shopreply antworten")}</h2>
-        <ol>{data.steps.map((step,i) => {
+        <ol ref={steps} className={visible ? s.running : undefined}>{data.steps.map((step,i) => {
           const Icon = stepIcons[i];
-          return <li key={i}><div><Icon size={21}/>0{i+1}</div><h3>{labels[i]}</h3><p>{step}</p></li>;
+          return <li key={i} style={{ "--delay": i * 650 + "ms" }}>
+            <div className={s.node} aria-hidden="true"><Icon size={21}/></div>
+            <h3><span aria-hidden="true">0{i+1}</span>{labels[i]}</h3>
+            <p>{step}</p>
+          </li>;
         })}</ol>
       </div>
     </section>
