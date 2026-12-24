@@ -2,7 +2,7 @@ import WorkspacePreview from "./workspace-preview";
 import { CircleCheck } from "lucide-react";
 import s from "./fashion-previews.module.css";
 
-export function PreviewRow({ german, area, title, copy, record, rows }) {
+export function PreviewRow({ scene, german, area, title, copy, record, rows }) {
   return <section className={s.row}>
     <div>
       <span>{area}</span>
@@ -13,7 +13,7 @@ export function PreviewRow({ german, area, title, copy, record, rows }) {
           <span><strong>{label}</strong> · {value}</span>
         </li>)}</ul>
     </div>
-    <WorkspacePreview german={german} record={record}/>
+    <WorkspacePreview scene={scene} rows={rows} german={german} record={record}/>
   </section>;
 }
 
@@ -48,5 +48,5 @@ export default function FashionPreviews({ german }) {
     }
   ];
   return previews.map(({ key, ...preview }) =>
-    <PreviewRow key={key} german={german} {...preview}/>);
+    <PreviewRow key={key} scene={key} german={german} {...preview}/>);
 }

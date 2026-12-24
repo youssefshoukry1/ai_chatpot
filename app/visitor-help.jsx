@@ -3,11 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, ChevronRight, CreditCard, Grid2X2, Layers, Mail, MessageSquare, Play, X } from "lucide-react";
+import { ArrowLeft, ArrowUp, ArrowUpRight, ChevronRight, CreditCard, Grid2X2, Layers, Mail, MessageSquare, Play, X } from "lucide-react";
 import { useLandingLanguage } from "./landing-language";
 import s from "./visitor-help.module.css";
 
 const icons = [Layers, Grid2X2, CreditCard, Play, Mail];
+const suggestions = [2, 0, 3, 1, 4];
+const patterns = [
+  /how does|work|funktioniert|what is|was ist|assistant|assistent/i,
+  /shopify|woocommerce|platform|plattform|integrat|connect|anbind/i,
+  /pric|cost|plan\b|preis|kost|tarif|billing|how much/i,
+  /demo|try|test|ausprobieren/i,
+  /access|waitlist|beta|signup|sign up|zugang|warteliste|anmeld/i,
+];
 
 export default function VisitorHelp() {
   const path = usePathname();
@@ -16,9 +24,19 @@ export default function VisitorHelp() {
   const [visible, setVisible] = useState(false);
   const [open, setOpen] = useState(false);
   const [topic, setTopic] = useState(null);
+  const [index, setIndex] = useState(0);
+  const [draft, setDraft] = useState("");
+  const [paused, setPaused] = useState(false);
+  const [asked, setAsked] = useState("");
   const toggle = useRef(null);
   const close = useRef(null);
   const log = useRef(null);
+
+  useEffect(() => {
+    if (!visible || open || paused || draft || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => setIndex(i => (i + 1) % suggestions.length), 4500);
+    return () => clearInterval(timer);
+  }, [visible, open, paused, draft]);
 
   useEffect(() => {
     if (path === "/demo") return;
@@ -65,7 +83,7 @@ export default function VisitorHelp() {
     [t("Which platforms are planned?", "Welche Plattformen sind geplant?"),
       t("Shopify and WooCommerce are planned. You can register interest in a platform without connecting your store.", "Shopify und WooCommerce sind geplant. Du kannst dein Interesse anmelden, ohne deinen Shop zu verbinden."),
       t("See integrations", "Integrationen ansehen"), "/#integrations"],
-    [t("How much does it cost?", "Was kostet Shopreply?"),
+    [t("What would Shopreply cost my team?", "Was kostet Shopreply für mein Team?"),
       t("You can compare monthly and yearly estimates. Prices and features may change before launch.", "Vergleiche die vorläufigen Monats- und Jahrespreise. Preise und Funktionen können sich bis zum Start ändern."),
       t("Compare plans", "Tarife vergleichen"), "/pricing"],
     [t("Can I try it first?", "Kann ich es ausprobieren?"),
@@ -76,6 +94,19 @@ export default function VisitorHelp() {
       t("Join the waitlist", "Zur Warteliste"), "#waitlist"],
   ];
   const selected = topics[topic];
+  const suggested = suggestions[index];
+  function ask(event) {
+    event.preventDefault();
+    const question = draft.trim();
+    const exact = topics.findIndex(([title]) => title === question);
+    const specific = patterns.findIndex((pattern, i) => i > 0 && pattern.test(question));
+    const match = exact >= 0 ? exact : specific >= 0 ? specific : patterns[0].test(question) ? 0 : -1;
+    setTopic(!question ? suggested : match < 0 ? null : match);
+    setAsked(question);
+    setDraft("");
+    setPaused(false);
+    setOpen(true);
+  }
   const dismiss = () => {
     setOpen(false);
     requestAnimationFrame(() => toggle.current?.focus({ preventScroll: true }));
@@ -93,19 +124,20 @@ export default function VisitorHelp() {
         <div ref={log} className={s.body}>
           <div key={topic ?? "menu"} className={selected ? s.thread : s.menu}>
             {selected ? <>
-              <p className={s.question}>{selected[0]}</p>
+              <p className={s.question}>{asked || selected[0]}</p>
               <p>{selected[1]}<Link href={selected[3]} onClick={dismiss}>{selected[2]} <ArrowUpRight size={15}/></Link></p>
               <button className={s.back} onClick={() => {
                 setTopic(null);
+                setAsked("");
                 requestAnimationFrame(() => log.current?.querySelectorAll("button")[topic]?.focus({ preventScroll: true }));
               }}><ArrowLeft size={15}/>{t("All questions", "Alle Fragen")}</button>
             </> : <>
               <h2>{t("How can we help?", "Wie können wir helfen?")}</h2>
-              <small>{t("Choose a question to get started.", "Wähle eine Frage aus.")}</small>
+              <small>{asked ? t("I don’t have an exact answer. Choose a topic below.", "Dazu habe ich keine genaue Antwort. Wähle ein Thema aus.") : t("Choose a question to get started.", "Wähle eine Frage aus.")}</small>
             </>}
             {topics.map(([q], i) => {
               const Icon = icons[i];
-              return topic === i ? null : <button key={i} onClick={() => setTopic(i)}>
+              return topic === i ? null : <button key={i} onClick={() => { setAsked(""); setTopic(i); }}>
                 {!selected && <Icon size={17}/>}{q}
                 {!selected && <ChevronRight size={15}/>}
               </button>;
@@ -113,11 +145,18 @@ export default function VisitorHelp() {
           </div>
         </div>
       </div>}
-      <button ref={toggle} className={s.toggle} aria-label={label} aria-expanded={open}
-        aria-controls={open ? "visitor-help" : undefined} onClick={() => { setTopic(null); setOpen(!open); }}>
-        {!open && <span>{label}</span>}
-        {open ? <X size={23}/> : <MessageSquare size={23}/>}
-      </button>
+      {!open && <form className={s.launcher} onSubmit={ask} aria-label={label}
+        onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)}
+        onMouseEnter={()=>setPaused(true)} onMouseLeave={e=>setPaused(e.currentTarget.contains(document.activeElement))}>
+        <label>
+          <input value={draft} onChange={e=>setDraft(e.target.value)}
+            aria-label={t("Ask about Shopreply","Frage zu Shopreply stellen")} maxLength={240}/>
+          {!draft && <span key={index} aria-hidden="true">{topics[suggested][0]}</span>}
+        </label>
+        <button ref={toggle} type="submit" aria-label={draft.trim() ? t("Send question","Frage senden") : topics[suggested][0]}>
+          <ArrowUp size={19} strokeWidth={2.4}/>
+        </button>
+      </form>}
     </aside>
   );
 }

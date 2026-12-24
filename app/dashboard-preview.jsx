@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, ShoppingBag } from "lucide-react";
+import ShoppingPreview from "./shopping-preview";
 import { ArrowRight, BookOpen, Bot, CreditCard, Headphones, LayoutDashboard, MessageSquare, FileText } from "lucide-react";
 import { useLandingLanguage } from "./landing-language";
 import { pricingPlans } from "./pricing-plans";
@@ -12,6 +13,7 @@ const tabs = [
   ["handoff", Bot, "Agent Builder", "Assistent erstellen"],
   ["returns", BookOpen, "Knowledge Base", "Wissensdatenbank"],
   ["billing", CreditCard, "Billing", "Abrechnung"],
+  ["shopping-assistant", ShoppingBag, "Shopping assistant", "Kaufberatung"],
 ];
 
 function Overview({ t }) {
@@ -89,12 +91,12 @@ function Billing({ t }) {
   </>;
 }
 
-const panels = [Overview, Builder, Knowledge, Billing];
+const panels = [Overview, Builder, Knowledge, Billing, ShoppingPreview];
 
 export default function DashboardPreview({ store }) {
   const { german } = useLandingLanguage();
   const t = (en, de) => german ? de : en;
-  const [selected, select] = useState(3);
+  const [selected, select] = useState(4);
   const frame = useRef(null);
   const [running, setRunning] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -155,7 +157,7 @@ export default function DashboardPreview({ store }) {
                 }
               }}><Icon size={17}/>{t(en, de)}
                 {visible && selected === index && <span key={cycle} aria-hidden="true" className={styles.timer}
-                  style={{ animationPlayState: running ? "running" : "paused" }}
+                  style={{ animationPlayState: running ? "running" : "paused", animationDuration: Panel === ShoppingPreview ? "13s" : "4s" }}
                   onAnimationEnd={() => select(current => (current + 1) % tabs.length)}/>}
               </button>
             ))}
@@ -168,9 +170,9 @@ export default function DashboardPreview({ store }) {
               {running ? <Pause size={15}/> : <Play size={15}/>}
             </button>
           </div>
-          <div id="preview-panel" className={styles.body} data-billing={Panel === Billing} onFocus={() => setRunning(false)} onClick={() => setRunning(false)}>
+          <div id="preview-panel" className={styles.body} data-shopping={Panel === ShoppingPreview} data-billing={Panel === Billing} onFocus={() => setRunning(false)} onClick={() => setRunning(false)}>
             <h3>{t(tabs[selected][2], tabs[selected][3])}</h3>
-            <Panel t={t}/>
+            <Panel key={cycle} t={t} running={running} visible={visible}/>
           </div>
         </div>
       </div>

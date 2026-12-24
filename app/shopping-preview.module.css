@@ -1,0 +1,22 @@
+.chat { font:14px/1.45 Arial,sans-serif; text-align:left; color:#181818; }
+.feed { height:330px; overflow:auto; scrollbar-width:thin; padding:2px 12px 4px 2px; }
+.greeting { display:flex; align-items:center; gap:8px; color:#555; }
+.chat p { width:fit-content; max-width:90%; margin:12px 0; padding:9px 14px; }
+.chat .sent { background:#151515; color:white; margin-left:auto; border-radius:17px 17px 4px 17px; }
+.reply { background:#f4f4f4; border-radius:17px 17px 17px 4px; }
+.products { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 10px; max-width:458px; }
+.products img { display:block; width:100%; height:auto; aspect-ratio:1; border-radius:12px; margin-bottom:5px; }
+.products span,.products b { display:block; font-size:13px; }
+.composer { margin-top:10px; display:flex; align-items:center; justify-content:space-between; padding:7px 9px 7px 14px; border:1px solid #ddd; border-radius:16px; color:#777; }
+.composer svg { padding:7px; box-sizing:content-box; border-radius:50%; background:#eee; }
+.composer span[data-typing=true] { color:#111; border-right:1px solid; }
+@media(prefers-reduced-motion:no-preference) {
+  .chat p { animation:arrive .28s ease-out; }
+  @keyframes arrive { from { opacity:0; transform:translateY(5px); } }
+}
+@media(max-width:560px) {
+  .feed { height:300px; padding-right:2px; }
+  .products { gap:10px 5px; }
+  .products span,.products b { font-size:11px; }
+  .chat { font-size:13px; }
+}

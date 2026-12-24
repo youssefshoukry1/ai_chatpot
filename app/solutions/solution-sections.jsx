@@ -23,7 +23,7 @@ export default function SolutionSections({ slug }) {
   return <>
     <div className={s.workspace}>
       {slug === "fashion" ? <FashionPreviews german={german}/> :
-        <PreviewRow german={german} area={t("Inside your workspace","Einblick in deinen Arbeitsbereich")} {...data}/>}
+        <PreviewRow scene={slug} german={german} area={t("Inside your workspace","Einblick in deinen Arbeitsbereich")} {...data}/>}
     </div>
     <section className={s.flow} id="answer-flow">
       <div className={s.wrap}>

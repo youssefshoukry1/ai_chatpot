@@ -6,6 +6,7 @@ import Link from "next/link";
 import { animate, LayoutGroup, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { ArrowRight, Building2, Check, Store, Users } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import s from "./estimate.module.css";
 
 const plans = [
   {
@@ -91,6 +92,50 @@ function PlanPrice({ amount, maxDigits, yearly, reduceMotion }: { amount: number
   );
 }
 
+function CostEstimate({ yearly, onPeriod }: { yearly: boolean; onPeriod: (annual: boolean) => void }) {
+  const { german, t } = useLandingLanguage();
+  const [id, choose] = useState<keyof typeof pricingPlans>("business");
+  const [volume, setVolume] = useState(1000);
+  const plan = pricingPlans[id];
+  const annual = yearly ? plan.yearly : plan.monthly * 12;
+  const locale = german ? "de-DE" : "en-US";
+  const money = new Intl.NumberFormat(locale, { style: "currency", currency: "USD" });
+  const count = new Intl.NumberFormat(locale).format(volume);
+  const copy = (en: string, de: string) => german ? de : en;
+  return <section id="cost-estimate" className={s.estimate} aria-labelledby="estimate-title">
+    <h2 id="estimate-title">{copy("Estimate your support costs", "Schätze deine Supportkosten")}</h2>
+    <div className={s.columns}>
+      <div className={s.controls}>
+        <h3>{copy("Your support setup", "Dein Support")}</h3>
+        <fieldset>
+          <legend>{copy("Plan", "Tarif")}</legend>
+          <div>{(Object.keys(pricingPlans) as Array<keyof typeof pricingPlans>).map(key =>
+            <button type="button" key={key} aria-pressed={id === key} onClick={() => choose(key)}>{pricingPlans[key].name}</button>)}</div>
+        </fieldset>
+        <fieldset>
+          <legend>{t("Billing period")}</legend>
+          <div>{[false, true].map(option =>
+            <button type="button" key={String(option)} aria-pressed={option === yearly} onClick={() => onPeriod(option)}>{t(option ? "Yearly" : "Monthly")}</button>)}</div>
+        </fieldset>
+        <label htmlFor="volume">{copy("Monthly conversations", "Gespräche pro Monat")} <strong>{count}</strong></label>
+        <input id="volume" type="range" min="100" max="10000" step="100" value={volume} onChange={e => setVolume(e.currentTarget.valueAsNumber)}/>
+        <p>{copy("Volume only changes the average cost below. Usage limits are not yet set.", "Die Anzahl verändert nur den Durchschnittspreis. Nutzungslimits stehen noch nicht fest.")}</p>
+      </div>
+      <div className={s.result}>
+        <h3>{copy("Your estimate", "Deine Schätzung")}</h3>
+        <dl aria-live="polite" aria-atomic="true">
+          <div><dt>{plan.name} · {t(yearly ? "Yearly" : "Monthly")}</dt><dd>{money.format(yearly ? plan.yearly : plan.monthly)}</dd></div>
+          <div><dt>{copy("Average per 100 conversations", "Durchschnitt pro 100 Gespräche")}</dt><dd>{money.format(annual * 100 / (12 * volume))}</dd></div>
+          <div><dt>{copy("Total over 12 months", "Gesamt für 12 Monate")}</dt><dd>{money.format(annual)}</dd></div>
+        </dl>
+        <p>{copy(yearly ? "Annual savings vs. monthly billing" : "Potential savings with yearly billing", yearly ? "Ersparnis gegenüber monatlicher Zahlung" : "Mögliche Ersparnis bei jährlicher Zahlung")} · <strong>{money.format(plan.monthly * 12 - plan.yearly)}</strong></p>
+        <Link className="pricing-preview-action" href={`/?plan=${id}&billingPeriod=${yearly ? "yearly" : "monthly"}#waitlist`}>{t("Join the waitlist")} <ArrowRight size={16}/></Link>
+        <p>{copy("Preliminary prices. Joining the waitlist is free.", "Vorläufige Preise. Der Wartelisteneintrag ist kostenlos.")}</p>
+      </div>
+    </div>
+  </section>;
+}
+
 export default function PricingSection() {
   const { t, german } = useLandingLanguage();
   const percent = new Intl.NumberFormat(german ? "de-DE" : "en-US", { style: "percent", maximumFractionDigits: 2 });
@@ -144,6 +189,7 @@ export default function PricingSection() {
         })}
       </div>
       <Link href="/demo" className="pricing-preview-demo"><LocalizedText>{"Try the live demo"}</LocalizedText> <ArrowRight size={16} aria-hidden="true"/></Link>
+      <CostEstimate yearly={yearly} onPeriod={setYearly}/>
       <div className="pricing-faq">
         <h2>{t("Pricing FAQ")}</h2>
         {questions.map(([question, answer]) => (
