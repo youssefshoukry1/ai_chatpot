@@ -2,7 +2,7 @@
 
 import IndustryTopics from "./industry-topics";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, CheckCircle2, CreditCard, Headphones, KeyRound, Layers, LockKeyhole, MessageSquare, Newspaper, PenLine, ShieldCheck, Ticket } from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, CreditCard, Headphones, KeyRound, Layers, LockKeyhole, MessageSquare, Newspaper, PenLine, Ticket } from "lucide-react";
 import { useLandingLanguage } from "../landing-language";
 import s from "./publishing.module.css";
 
@@ -63,20 +63,9 @@ export default function Publishing() {
         {[[t("Reader intent","Anliegen"),t("Find an older issue","Ältere Ausgabe finden")],[t("Digital plan","Digitalabo"),t("Current year only","Nur laufendes Jahr")],[t("Premium plan","Premiumabo"),t("Full archive","Gesamtes Archiv")],[t("Team review","Teamprüfung"),t("An included issue is locked","Enthaltene Ausgabe gesperrt")]].map(([key,value])=><div key={key}><CheckCircle2 size={16}/>{key}<b>{value}</b></div>)}
       </div>
     </section>
-    <section className={s.dark}>
-      <div className={s.split}>
-        <div>
-          <ShieldCheck size={30}/>
-          <h2>{t("Keep account details private", "Abodaten schützen")}</h2>
-          <p>{t("The live demo uses sample store data. It cannot check subscriptions, change payments or unlock articles. Please use fictional details only.", "Die Live-Demo nutzt Beispieldaten eines Shops. Sie kann keine Abos prüfen, Zahlungen ändern oder Artikel freischalten. Bitte verwende nur erfundene Angaben.")}</p>
-        </div>
-        <div className={s.resources}>
-          <strong>{t("Resources", "Ressourcen")}</strong>
-          <Link href="/#security-privacy">{t("Security & privacy", "Sicherheit & Datenschutz")}<ArrowRight/></Link>
-          <Link href="/solutions/teams/customer-service">{t("Customer service examples", "Beispiele für den Kundenservice")}<ArrowRight/></Link>
-          <Link href="/demo">{t("Try the store demo", "Shop-Demo testen")}<ArrowRight/></Link>
-        </div>
-      </div>
-    </section>
+    <nav className={s.actions} aria-label={t("Resources","Ressourcen")}>
+      <Link href="/solutions/teams/customer-service">{t("Customer service examples", "Beispiele für den Kundenservice")}<ArrowRight size={17}/></Link>
+      <Link href="/demo">{t("Try the store demo", "Shop-Demo testen")}<ArrowRight size={17}/></Link>
+    </nav>
   </div>;
 }

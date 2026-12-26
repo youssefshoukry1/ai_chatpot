@@ -1,3 +1,4 @@
+import SolutionExtras from "../solution-extras";
 import ServiceGuide from "../service-guide";
 import { notFound } from "next/navigation";
 import PageIntro from "../../page-intro";
@@ -81,6 +82,7 @@ export default async function SolutionPage({ params }) {
   if (topic === "shipping" || topic === "returns") return <ServiceGuide slug={topic} solution={solution}/>;
   const { label, title, description, question } = solution;
   return (
+    <>
     <div className="site-page">
       <PageIntro label={label} title={title} description={description} actions={[
         { label: "Try the live demo", href: "/demo?question=" + encodeURIComponent(question) + "#demo" },
@@ -88,5 +90,7 @@ export default async function SolutionPage({ params }) {
       ]}/>
       <SolutionExample topic={topic} solution={solution}/>
     </div>
+    <SolutionExtras/>
+    </>
   );
 }

@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, ClipboardList, FileText, Headphones, LockKeyhole, ShieldCheck } from "lucide-react";
+import { ArrowRight, ClipboardList, FileText, Headphones, LockKeyhole } from "lucide-react";
 import { useLandingLanguage } from "../landing-language";
+import SolutionExtras from "./solution-extras";
 import FAQ from "../faq";
 import { useState } from "react";
 import { IntegrationSection } from "./publishing-integrations";
 import s from "./finance.module.css";
 
-export default function IndustryGuide({ id, Icon, name, title, intro, groups, topics, routes, questions, scenario, prompt, options, paths, privacy, resources, integrationText }) {
+export default function IndustryGuide({ id, Icon, name, title, intro, groups, topics, routes, questions, scenario, prompt, options, paths, resources, integrationText }) {
   const { german } = useLandingLanguage();
   const t = (en, de) => german ? de : en;
   const [active, select] = useState(0);
@@ -60,17 +61,11 @@ export default function IndustryGuide({ id, Icon, name, title, intro, groups, to
           {paths[path].map(step=><li key={step}>{step}</li>)}
         </ol>
       </section>
-      <aside className={s.privacy}>
-        <ShieldCheck size={32}/>
-        <div><h2>{t("Keep personal details out of chat", "Vertrauliche Daten schützen")}</h2>
-          <p>{privacy}</p>
-          <nav>
-            <Link href="/#security-privacy">{t("Security & privacy","Datenschutz")}</Link>
-            {resources.map(([slug, text]) => <Link key={slug} href={"/solutions/use-cases/" + slug}>{text}</Link>)}
-          </nav>
-        </div>
-        <div className={s.actions}><a href="#waitlist">{t("Get early access","Frühzugang sichern")} →</a><Link href="/demo">{t("Try the store demo","Shop-Demo testen")}</Link></div>
-      </aside>
+      <nav className={s.actions} aria-label={t("Resources","Ressourcen")}>
+        {resources.map(([slug, text]) => <Link key={slug} href={"/solutions/use-cases/" + slug}>{text}</Link>)}
+        <a href="#waitlist">{t("Get early access","Frühzugang sichern")} →</a>
+        <Link href="/demo">{t("Try the store demo","Shop-Demo testen")}</Link>
+      </nav>
     </div>
     <IntegrationSection id={id + "-tools"}>
       <div>
@@ -78,6 +73,7 @@ export default function IndustryGuide({ id, Icon, name, title, intro, groups, to
         <p>{integrationText}</p>
       </div>
     </IntegrationSection>
+    <SolutionExtras/>
     <FAQ items={questions} defaultOpenId={questions[0].id} subtitle={name}/>
   </>;
 }

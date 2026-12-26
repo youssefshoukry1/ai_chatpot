@@ -1,7 +1,8 @@
 "use client";
 
-import { SolutionHero, QuestionExplorer } from "./solution-showcase";
+import { SolutionHero } from "./solution-showcase";
 import SolutionSections from "./solution-sections";
+import SolutionExtras from "./solution-extras";
 import FAQ from "../faq";
 import { useLandingLanguage } from "../landing-language";
 import { retail } from "./retail-data";
@@ -23,8 +24,8 @@ export default function Retail({ slug }) {
   ];
   return <>
     <SolutionHero slug={slug} title={title} intro={intro} example={example}/>
-    <QuestionExplorer title={t("What shoppers ask","Was Kunden fragen")} topics={topics}/>
     <SolutionSections slug={slug}/>
+    <SolutionExtras/>
     <FAQ items={questions} defaultOpenId="specific" subtitle={name}/>
   </>;
 }

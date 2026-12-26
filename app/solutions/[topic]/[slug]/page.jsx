@@ -2,6 +2,7 @@ import ServiceGuide from "../../service-guide";
 ﻿import { notFound } from "next/navigation";
 import { directory } from "../../directory";
 import { SolutionDetail } from "../../solution-menu";
+import SolutionExtras from "../../solution-extras";
 import FAQ from "../../../faq";
 import PublishingIntegrations from "../../publishing-integrations";
 import Publishing from "../../publishing";
@@ -61,12 +62,13 @@ export default async function Page({ params }) {
   if (topic === "industries" && slug === "finance-insurance") return <Finance/>;
   if (slug === "damaged-items" || slug === "customer-service") return <ServiceGuide slug={slug}/>;
   if (topic !== "industries") {
-    return <SolutionDetail topic={topic} slug={slug}/>;
+    return <><SolutionDetail topic={topic} slug={slug}/><SolutionExtras/></>;
   }
   if (slug !== "media-publishing") return <Sector key={slug} slug={slug}/>;
   return <>
     <Publishing/>
     <PublishingIntegrations/>
+    <SolutionExtras/>
     <FAQ items={publishingQuestions} defaultOpenId="digital-access"
       subtitle="Subscriptions, digital editions and archive access."/>
   </>;

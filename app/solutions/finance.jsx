@@ -72,7 +72,6 @@ export default function Finance() {
             t("Direct the customer to the insurer’s move form.", "Zum Umzugsformular der Versicherung führen."),
             t("Ask a specialist to review cover at the new property.", "Den Schutz am neuen Wohnort prüfen lassen."),
           ]]}
-    privacy={t("Use fictional details in the store demo. Never share passwords, codes, account numbers or claim documents.", "Nutze nur erfundene Angaben in der Shop-Demo. Teile keine Passwörter, Codes, Kontonummern oder Schadenunterlagen.")}
     resources={[["verify-customers",t("Identity checks","Identitätsprüfung")],["contract-details",t("Contract details","Vertragsdetails")]]}
     integrationText={t("Shopreply is exploring helpdesk and email connections for general inquiries. The demo cannot access financial records or process transactions.", "Shopreply prüft Anbindungen an Helpdesk und E-Mail für allgemeine Anfragen. Die Demo kann weder Finanzdaten abrufen noch Transaktionen ausführen.")}
   />;

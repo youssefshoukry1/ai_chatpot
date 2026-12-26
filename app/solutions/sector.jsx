@@ -37,7 +37,6 @@ export default function Sector({ slug }) {
     questions={questions}
     topics={requests.map(({label,question,answer,source},i) => [icons[i],label,question,answer,source])}
     routes={requests.map(({review,source,next}) => [review ? source : t("Next step","Nächster Schritt"), next, review])}
-    privacy={t("Use fictional details in the demo. Send documents and personal information only through your provider’s official channels.", "Verwende in der Demo erfundene Angaben. Übermittle Dokumente und persönliche Daten nur über die offiziellen Kanäle des Anbieters.")}
     integrationText={t("Shopreply is exploring email and helpdesk connections. The current store demo cannot read external records or submit requests.", "Shopreply prüft Anbindungen an E-Mail und Helpdesk. Die Shop-Demo kann keine externen Daten abrufen oder Anträge stellen.")}
   />;
 }

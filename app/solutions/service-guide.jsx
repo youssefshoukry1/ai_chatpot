@@ -1,10 +1,11 @@
 "use client";
 
 import SolutionSections from "./solution-sections";
+import SolutionExtras from "./solution-extras";
 import FAQ from "../faq";
 import { useLandingLanguage } from "../landing-language";
 import { directory } from "./directory";
-import { SolutionHero, QuestionExplorer } from "./solution-showcase";
+import { SolutionHero } from "./solution-showcase";
 
 const cases = {
   shipping: {
@@ -68,8 +69,8 @@ export default function ServiceGuide({ slug, solution }) {
   return <>
     <SolutionHero slug={slug} title={title} intro={intro} example={example}
       demoQuestion={slug === "customer-service" ? undefined : solution?.question ?? example[0]}/>
-    <QuestionExplorer title={data.heading[lang]} topics={data.topics.map(row => row.map(pair => pair[lang]))}/>
     <SolutionSections slug={slug}/>
+    <SolutionExtras/>
     <FAQ items={questions} defaultOpenId={questions[0].id} subtitle={solution ? t(solution.label) : entry[0]}/>
   </>;
 }

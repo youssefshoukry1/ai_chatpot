@@ -1,37 +1,35 @@
-.section { background:#101010; color:#fff; scroll-margin-top:90px; }
-.wrap { width:min(1180px,92%); margin:auto; padding-block:clamp(44px,6vw,84px); display:grid; grid-template-columns:4fr 5fr; align-items:center; gap:7%; font:16px/1.5 Arial,sans-serif; overflow-wrap:anywhere; }
-.wrap small { font-size:12px; color:#bbb; text-transform:uppercase; letter-spacing:.09em; }
-.wrap h2 { font:700 clamp(32px,3.7vw,52px)/1.07 Arial,sans-serif; letter-spacing:-.05em; text-wrap:balance; margin:14px 0 26px; }
-.switches { display:flex; flex-wrap:wrap; gap:8px; }
-.switches button { color:#eee; background:#282828; border:0; border-radius:999px; padding:12px 18px; font:600 15px/1.35 Arial,sans-serif; cursor:pointer; }
-.switches button:hover { background:#393939; }
-.switches button[aria-pressed=true] { background:white; color:#111; }
-.switches button:focus-visible { outline:2px solid white; outline-offset:3px; }
-.reply { margin-top:28px; min-height:7em; }
-.reply strong { font-size:19px; }
-.reply p { color:#ccc; margin:6px 0 0; max-width:42ch; }
-.pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
-.pair article { padding:8px 8px 19px; border-radius:18px; background:#222; }
-.visual { position:relative; border-radius:12px; overflow:hidden; background:#eee; color:#111; display:grid; place-items:center; min-height:130px; }
-.visual img { display:block; width:100%; height:auto; }
-.visual span { position:absolute; top:10px; right:10px; display:grid; place-items:center; width:28px; height:28px; background:#111; color:white; border-radius:50%; }
-.pair article[data-selected=true] { background:#fff; color:#151515; }
-.pair h3 { margin:16px 9px 5px; font:700 20px/1.2 Arial,sans-serif; letter-spacing:-.03em; }
-.pair b { display:block; margin:0 9px 12px; }
-.pair p { margin:3px 9px 0; font-size:15px; color:#ccc; }
-.pair article[data-selected=true] p { color:#555; }
-@media(prefers-reduced-motion:no-preference) {
-  .reply,.visual span { animation:show .23s ease-out; }
-  .pair article,.switches button { transition:background .22s,color .22s; }
-  @keyframes show { from { opacity:0; transform:translateY(4px); } }
+﻿.section {
+  background:white;
+  color:#141414;
+  padding:clamp(48px,6vw,88px) 4%;
+  font:16px/1.55 Arial,sans-serif;
+  text-align:center;
+  overflow-wrap:anywhere;
+  scroll-margin-top:90px;
 }
-@media(max-width:850px) {
-  .wrap { grid-template-columns:minmax(0,1fr); gap:22px; max-width:570px; }
-  .reply { min-height:0; margin-top:18px; }
-  .pair { gap:10px; }
-  .pair article { padding:5px 5px 14px; }
-  .pair h3 { font-size:17px; }
-  .pair p { font-size:14px; }
-  .switches button { padding:12px; font-size:14px; }
-  .visual span { top:5px; right:5px; width:23px; height:23px; }
+.section h2 { margin:0 auto; font-size:clamp(32px,3.6vw,48px); line-height:1.08; letter-spacing:-.05em; text-wrap:balance; }
+.section p { margin:16px 0 0; color:#606060; font-size:clamp(16px,1.5vw,19px); }
+.cards {
+  display:grid;
+  grid-template-columns: 5fr 7fr;
+  align-items:center;
+  gap:24px;
+  max-width:1180px;
+  margin:clamp(30px,4vw,56px) auto 0;
+  text-align:left;
+}
+.cards article { border:1px solid #dedede; border-radius:20px; padding:clamp(24px,2.5vw,36px); color:#606060; }
+.cards article:last-child { position:relative; isolation:isolate; overflow:hidden; background:#101010; border-color:#101010; color:#eee; padding:clamp(26px,3.4vw,50px); }
+.waves { position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.65; }
+.cards h3 { margin:0; font-size:clamp(23px,2vw,28px); letter-spacing:-.04em; line-height:1.2; }
+.cards article:last-child h3 { font-size:clamp(26px,2.5vw,34px); color:white; }
+.cards ul { margin:26px 0 0; padding:0; display:grid; gap:18px; list-style:none; }
+.cards li { display:flex; gap:12px; }
+.cards li svg { flex:none; margin-top:2px; stroke-width:1.6; }
+.cards footer { border-top:1px solid #414141; padding-top:22px; margin-top:28px; display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 16px; color:#ccc; }
+.cards strong { color:white; font-size:21px; letter-spacing:-.03em; }
+@media(max-width:800px){
+  .cards { grid-template-columns:1fr; max-width:560px; gap:16px; }
+  .cards article,.cards article:last-child { padding:22px; border-radius:16px; }
+  .cards ul { gap:14px; margin-top:20px; }
 }
