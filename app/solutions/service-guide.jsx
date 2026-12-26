@@ -71,6 +71,6 @@ export default function ServiceGuide({ slug, solution }) {
       demoQuestion={slug === "customer-service" ? undefined : solution?.question ?? example[0]}/>
     <SolutionSections slug={slug}/>
     <SolutionExtras/>
-    <FAQ items={questions} defaultOpenId={questions[0].id} subtitle={solution ? t(solution.label) : entry[0]}/>
+    <FAQ compact items={questions} defaultOpenId={questions[0].id} subtitle={solution ? t(solution.label) : entry[0]}/>
   </>;
 }

@@ -26,6 +26,6 @@ export default function Retail({ slug }) {
     <SolutionHero slug={slug} title={title} intro={intro} example={example}/>
     <SolutionSections slug={slug}/>
     <SolutionExtras/>
-    <FAQ items={questions} defaultOpenId="specific" subtitle={name}/>
+    <FAQ compact items={questions} defaultOpenId="specific" subtitle={name}/>
   </>;
 }

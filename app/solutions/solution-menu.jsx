@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { industries, storeSolutions, customerService } from "./store-links";
+import { storeSolutions, customerService } from "./store-links";
 import { useLandingLanguage } from "../landing-language";
 import { directory } from "./directory";
 import css from "./directory.module.css";
@@ -9,13 +9,12 @@ import css from "./directory.module.css";
 export function SolutionsMenu({ close }) {
   const { german } = useLandingLanguage();
   return <div className={css.menu}>
-    {[[german ? "Nach Anliegen" : "By use case", [customerService, ...storeSolutions]],
-      [german ? "Nach Branche" : "By industry", industries]].map(([title, links]) =>
-      <div key={title}>
-        <strong>{title}</strong>
-        {links.map(({ href, Icon, label, de }) =>
-          <Link key={href} href={href} onClick={close}><Icon size={18}/>{german ? de : label}</Link>)}
-      </div>)}
+    <strong>{german ? "Nach Anliegen" : "By use case"}</strong>
+    {[customerService, ...storeSolutions].map(({ href, Icon, label, de }) =>
+      <Link key={href} href={href} onClick={close}>
+        <span className="dropdown-navigation-icon"><Icon size={18} aria-hidden="true"/></span>
+        {german ? de : label}
+      </Link>)}
   </div>;
 }
 

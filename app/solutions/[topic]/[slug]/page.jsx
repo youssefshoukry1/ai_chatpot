@@ -69,7 +69,7 @@ export default async function Page({ params }) {
     <Publishing/>
     <PublishingIntegrations/>
     <SolutionExtras/>
-    <FAQ items={publishingQuestions} defaultOpenId="digital-access"
+    <FAQ compact items={publishingQuestions} defaultOpenId="digital-access"
       subtitle="Subscriptions, digital editions and archive access."/>
   </>;
 }

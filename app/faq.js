@@ -37,6 +37,7 @@ const questions = [
 ];
 
 export default function FAQ({
+  compact = false,
   items = questions,
   subtitle = "Questions about the demo, beta access and privacy.",
   defaultOpenId = "platform-integrations",
@@ -45,6 +46,7 @@ export default function FAQ({
     <div id="faq" className="faq-section">
       <FaqLiquidAccordion
         items={items}
+        compact={compact}
         title="Frequently asked questions"
         subtitle={subtitle}
         defaultOpenId={defaultOpenId}

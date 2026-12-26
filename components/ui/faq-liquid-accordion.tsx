@@ -17,6 +17,7 @@ export interface FaqLiquidAccordionProps {
   subtitle?: string
   /** Id of the item that starts open. */
   defaultOpenId?: string
+  compact?: boolean
   className?: string
 }
 
@@ -68,6 +69,7 @@ export function FaqLiquidAccordion({
   title = "Questions, answered",
   subtitle = "Type to find the one you need.",
   defaultOpenId,
+  compact = false,
   className,
 }: FaqLiquidAccordionProps) {
   const { german, t } = useLandingLanguage()
@@ -96,7 +98,7 @@ export function FaqLiquidAccordion({
   }
 
   return (
-    <section className={["faq-liquid", className].filter(Boolean).join(" ")} aria-labelledby={`${uid}-title`}>
+    <section className={["faq-liquid", compact && "faq-compact", className].filter(Boolean).join(" ")} aria-labelledby={`${uid}-title`}>
       <div className="faq-liquid-sidebar">
         <p className="faq-liquid-kicker">{t("Support & FAQ")}</p>
         <h2 id={`${uid}-title`}>{t(title)}</h2>
@@ -116,11 +118,11 @@ export function FaqLiquidAccordion({
         <p aria-live="polite" className="sr-only">{terms.length > 0 && (german
           ? `${shown.length} von ${items.length} Fragen passen zur Suche`
           : `${shown.length} of ${items.length} questions match`)}</p>
-        <aside className="faq-liquid-support">
+        {!compact && <aside className="faq-liquid-support">
           <h3>{t("Still have questions?")}</h3>
           <p>{t("Leave your store email to hear from Shopreply.")}</p>
           <a href="/#waitlist">{t("Join the waitlist")} <ArrowRight size={16} aria-hidden="true"/></a>
-        </aside>
+        </aside>}
       </div>
 
       <div className="faq-liquid-results">

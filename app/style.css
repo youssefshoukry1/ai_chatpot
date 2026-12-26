@@ -1700,3 +1700,21 @@ body { font-family: Arial, Helvetica, sans-serif; }
   .site-header .mobile-nav-toggle { background: #202020; border-color: #444; color: white; }
   .site-header .mobile-nav-panel:not([hidden]) { background: white; margin: 0 -16px; padding: 10px 16px 18px; }
 }
+
+.faq-liquid.faq-compact {
+  align-items:start;
+  row-gap:30px;
+}
+.faq-compact .faq-liquid-kicker { display:none; }
+.faq-compact h2 { margin:0; text-wrap:balance; }
+.faq-compact .faq-liquid-intro { margin-top:12px; }
+.faq-compact .faq-liquid-search { margin-top:24px; }
+.faq-compact .faq-liquid-results ul:not(:empty) { border-top:1px solid #e3e3e3; }
+.faq-compact .faq-liquid-results h3 button { padding:22px 4px 22px 20px; font-size:clamp(16px,1.45vw,19px); }
+.faq-compact .faq-liquid-answer p { padding:0 32px 22px 20px; font-size:16px; }
+.faq-compact .faq-liquid-indicator { inset-block:22px; width:3px; }
+@media(max-width:800px) {
+  .faq-liquid.faq-compact { grid-template-columns:minmax(0,1fr); }
+  .faq-compact .faq-liquid-results h3 button { padding:18px 0 18px 14px; }
+  .faq-compact .faq-liquid-answer p { padding:0 14px 18px; }
+}

@@ -74,6 +74,6 @@ export default function IndustryGuide({ id, Icon, name, title, intro, groups, to
       </div>
     </IntegrationSection>
     <SolutionExtras/>
-    <FAQ items={questions} defaultOpenId={questions[0].id} subtitle={name}/>
+    <FAQ compact items={questions} defaultOpenId={questions[0].id} subtitle={name}/>
   </>;
 }
